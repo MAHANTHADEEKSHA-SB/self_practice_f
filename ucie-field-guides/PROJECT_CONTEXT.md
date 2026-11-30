@@ -16,7 +16,7 @@ The source files and current Git history take precedence over stale status notes
 | Content state | Version 2.0.0: hub plus eleven guides in the terminal-desk layout, each with a block map (tab 0), built and checked |
 | Latest user request | 30 November 2026, with a screenshot of a dark "architecture terminal" UI: remake the pages in that style (layout and look only, none of its names or content) |
 | Current change | Desk shell (command bar, context strip, numbered tabs with read marks, function directory, context panel, light/dark desk, read-all) generated for every page; a cited block map per guide and a stack map on the hub; `series.json`; `--publish`; docs |
-| Unfinished work from the last request | None in the repository. Online copies: ten guides and the hub republished; FDI could not be (section 7) |
+| Unfinished work from the last request | None. All twelve online copies, FDI included, were republished from this branch on 30 November 2026 (section 7) |
 | Next task | The owner reviews the look and merges the PR. Any change to the look should be made once in `src/template/terminal.*` or `build.py` so it applies to every page |
 | Spec | `UCIE_3.0.pdf` in the owner's claude.ai Project "UCIE_3.0". Never commit it |
 
@@ -132,7 +132,7 @@ Traps: tables come out scrambled (Table 5-10 on p.197 extracted as `12 3 / 85 / 
 | Source | `src/`, built by `tools/build.py` | The same sources, built with `python tools/build.py --publish DIR` |
 | Links | Relative (`fdi.html`, `../index.html`) | Absolute claude.ai artifact URLs from `series.json` |
 | Audience | Anyone who downloads the repository | The owner only (private claude.ai artifacts) |
-| FDI | Terminal desk, block map, quiz | Still the November 2026 version without the desk, block map, quiz or navigation bar: no session since has been allowed to edit that artifact |
+| State | Version 2.0.0 on the PR branch | Republished from the PR branch on 30 November 2026, all twelve pages including FDI (FDI had been stuck on its first version until then) |
 | Publishing | A Git push (after PR merge) | claude.ai artifact tools: `get_artifact` for the live version, then `publish_files` with `slug`, `base_version` and the built file as `index.html` |
 
 | Page | Artifact URL | Slug |
@@ -166,6 +166,7 @@ To republish: run `python tools/build.py --publish /some/dir` (outside the repo;
 | Table 5-10 cross-check, 16 November 2026 | Extracted text re-read; the reading (12 GT/s ≤ 3 mm, 8 ≤ 5, 4 ≤ 10) is consistent with the pattern of Table 5-11 | Still not confirmed against the rendered PDF page |
 
 | Terminal desk, 30 November 2026 | Both checks passed (12 pages, 361 links). Headless Chromium from `file://`: all 12 pages with no script errors and no horizontal overflow at 390, 1280 and 1440 px. Every block map screenshotted at 1600 px and reviewed for overlapping labels. Clicked through: selecting a map box fills the context panel, `#hash` routing, `MAP`, `]`, a guide code (`LTSM`) loading another page, the waveform viewer inside its tab | Firefox, Safari, touch devices, screen readers. The light desk was looked at on the hub, RDI and Sideband only |
+| Online copies, 30 November 2026 | All twelve republished with `publish_files` from `build.py --publish` output of the PR branch; link rewriting checked in the output | That the online copies render the same as the repo pages (not re-opened after publishing) |
 | Block-map facts, 30 November 2026 | Taken from each guide's verified text; section and page numbers spot-checked against the extracted spec (for example SBINIT p.133, Table 3-7 p.85–86, MSI terminating the UiRB walk p.519) | A full independent review of every map citation |
 
 The browser checks used Playwright outside the repository; there is no automated browser harness in the repo yet.
@@ -208,7 +209,6 @@ Commits are authored as `Claude <noreply@anthropic.com>` with `Co-Authored-By` a
 
 No work is currently assigned beyond reviewing and merging the terminal-desk PR. The items below are possible future tasks, not permission to do them:
 
-- The online FDI artifact is behind the repo (no desk, block map, quiz or navigation); the sessions that made those changes could not edit it. Republish it from `--publish` output in a session that can.
 - Another session's branch `axi-field-guides` (AXI guides with a similar terminal look) is unmerged on GitHub. It is not part of this folder; do not change it from here.
 - The merged branches `feat/ucie-field-guides` and `chore/ucie-field-guides-post-merge-followups` still exist on GitHub; the owner can delete them.
 - Confirm Table 5-10 (p.197) against the rendered PDF page (text cross-check done, see section 8).
