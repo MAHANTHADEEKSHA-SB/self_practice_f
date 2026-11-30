@@ -20,7 +20,8 @@ Static, self-contained HTML study guides for the **UCIe Specification Revision 3
 - **Do not copy the spec.** Paraphrase; quotes under 15 words; no reproduced figures or bump maps. Never commit the spec PDF or extracted spec text (UCIe Consortium copyright).
 - **Plain English.** Short sentences, active voice, terms defined on first use, units on every number, no marketing words.
 - **Offline first.** Relative links between pages; the only external resource is the optional Google Fonts stylesheet. No CDNs, analytics or trackers.
-- **Keep the page format** described in PROJECT_CONTEXT.md and docs/ARCHITECTURE.md: why it exists, where it sits, rules and flows, rule cards, live scenarios, quiz, spec index.
+- **Keep the page format** described in PROJECT_CONTEXT.md and docs/ARCHITECTURE.md: block map, why it exists, where it sits, rules and flows, rule cards, live scenarios, quiz, spec index.
+- **One desk, generated.** The command bar, function directory, tabs and context panel come from `src/series.json`, `src/template/terminal.*` and `tools/build.py`; never hand-edit them into a body. Block maps live in `src/guides/<slug>/topo.js` and follow the same citation rules as the page text. Copy the layout idea only: no names, branding or content from the reference UI the owner showed.
 
 ## Verify and hand off
 
@@ -32,7 +33,7 @@ python tools/build.py --check  # exit 1 if the generated pages are stale
 python tools/check_site.py     # links, #anchors, duplicate ids, navigation, external URLs
 ```
 
-- For page changes: both checks pass; the page opens without console errors (a failed Google Fonts request offline is expected), does not scroll sideways at a 390 px viewport, and its waveform labels are not cut off (raise the scenario's `cw`). Every waveform row has exactly `n` entries.
+- For page changes: both checks pass; the page opens without console errors (a failed Google Fonts request offline is expected), does not scroll sideways at a 390 px viewport, and its waveform labels are not cut off (raise the scenario's `cw`). Every waveform row has exactly `n` entries. For block-map changes, also look at the map: no label overlaps a box or another label.
 - For documentation-only edits: check accuracy, paths and links; do not claim runtime tests were newly run.
 - Git: fetch `main` and rebase on it before committing. Work on a branch named `<type>/<short-kebab-description>` and use [Conventional Commits](https://www.conventionalcommits.org/) with scope `ucie-field-guides`: an imperative subject of 72 characters or fewer, a body saying what and why, and a `Validation:` line. Each commit must build and pass the checks on its own. Open a PR against `main`; the owner merges. Respect the owner's current authorization for Git operations and publishing; earlier commits are history, not standing permission.
 - The online claude.ai copies are a separate edition (PROJECT_CONTEXT.md §7). A Git push does not update them; report which edition you changed.

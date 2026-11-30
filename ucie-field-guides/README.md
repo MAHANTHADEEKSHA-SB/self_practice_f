@@ -2,6 +2,8 @@
 
 Eleven plain-English study guides for the **UCIe Specification Revision 3.0, Version 1.0 (August 5, 2025)**, plus a hub page that links them. Each guide explains why a rule exists, ties every fact to a spec section and page, and lets you step through waveforms of the flows that matter.
 
+Every page is laid out as a dark "architecture desk": a command bar on top, a function directory of all guides on the left, numbered tabs for the sections, an interactive block map, and a context panel on the right that explains whatever you click. See [Using the desk](#using-the-desk).
+
 The guides are static HTML files. They work offline, need no install, no server and no build step, and run in any modern browser.
 
 > These are unofficial study notes. They are not affiliated with or endorsed by the UCIe Consortium. The specification itself is not included; get it from [uciexpress.org](https://www.uciexpress.org/). For sign-off, always check the cited page of the spec.
@@ -57,34 +59,66 @@ Then browse to <http://127.0.0.1:8000/>. Press Ctrl+C to stop. On some systems t
 
 ## Requirements
 
-- A current Chrome, Edge, Firefox or Safari. JavaScript must be enabled for the waveform viewer, filters, decoders and quizzes; the text and tables read fine without it.
+- A current Chrome, Edge, Firefox or Safari. JavaScript must be enabled for the tabs, block maps, context panel, waveform viewer, filters, decoders and quizzes. Without it every section shows as one long page and the text and tables still read fine.
 - Internet is optional. When online, the pages load the IBM Plex fonts from Google Fonts; offline, they fall back to your system fonts with no loss of content.
 - Python 3.8+ only if you want to rebuild or check the pages (see [Editing and rebuilding](#editing-and-rebuilding)).
 
 ## The guides
 
-Start at `index.html`: it has a clickable layer map, reading paths and a topic finder.
+Start at `index.html`: it has a clickable stack map, reading paths and a topic finder. The code is what you type in the command bar to open the guide.
 
-| Guide | File | Spec coverage | Interactive parts |
-| --- | --- | --- | --- |
-| FDI | `guides/fdi.html` | Ch 10.2–10.3 | Waveforms for bring-up, traffic, CRC replay, PM, retrain, errors; verification section |
-| RDI | `guides/rdi.html` | Ch 10.1, 10.3 | Waveforms; filterable signal table |
-| D2D Adapter | `guides/d2d-adapter.html` | Ch 3 | Flit-format byte map; format truth-table resolver; retry waveforms |
-| Link Training (LTSM) | `guides/link-training.html` | Ch 4.5–4.7 | Retrain resolver; state walk-throughs |
-| Logical PHY | `guides/logical-phy.html` | Ch 4.1–4.4 | Byte-to-lane map; lane-repair grid |
-| Sideband | `guides/sideband.html` | Ch 7 | Mailbox and credit waveforms |
-| Protocol Mappings | `guides/protocol-mappings.html` | Ch 2 | Protocol × data-rate format matrix |
-| Manageability & UDA | `guides/manageability-uda.html` | Ch 8 | Management-path setup waveform |
-| Registers & Discovery | `guides/registers-discovery.html` | Ch 9, Appendix A | Link Status decoder; mailbox index calculator; error waveform |
-| Retimers & Compliance | `guides/retimers-compliance.html` | §1.3, Ch 11, §9.5.4 | Retry-injection register builder; credit and Vref-sweep waveforms |
-| Electrical & UCIe-3D | `guides/electrical-ucie-3d.html` | Ch 5–6 | Per-rate spec lookup; UCIe-3D repair calculator; UI-level waveforms |
+| Code | Guide | File | Spec coverage | Interactive parts |
+| --- | --- | --- | --- | --- |
+| FDI | FDI | `guides/fdi.html` | Ch 10.2–10.3 | Waveforms for bring-up, traffic, CRC replay, PM, retrain, errors; verification section |
+| RDI | RDI | `guides/rdi.html` | Ch 10.1, 10.3 | Waveforms; filterable signal table |
+| D2D | D2D Adapter | `guides/d2d-adapter.html` | Ch 3 | Flit-format byte map; format truth-table resolver; retry waveforms |
+| LTSM | Link Training | `guides/link-training.html` | Ch 4.5–4.7 | Retrain resolver; state walk-throughs |
+| LPHY | Logical PHY | `guides/logical-phy.html` | Ch 4.1–4.4 | Byte-to-lane map; lane-repair grid |
+| SB | Sideband | `guides/sideband.html` | Ch 7 | Mailbox and credit waveforms |
+| PROTO | Protocol Mappings | `guides/protocol-mappings.html` | Ch 2 | Protocol × data-rate format matrix |
+| MGMT | Manageability & UDA | `guides/manageability-uda.html` | Ch 8 | Management-path setup waveform |
+| REGS | Registers & Discovery | `guides/registers-discovery.html` | Ch 9, Appendix A | Link Status decoder; mailbox index calculator; error waveform |
+| RTMR | Retimers & Compliance | `guides/retimers-compliance.html` | §1.3, Ch 11, §9.5.4 | Retry-injection register builder; credit and Vref-sweep waveforms |
+| ELEC | Electrical & UCIe-3D | `guides/electrical-ucie-3d.html` | Ch 5–6 | Per-rate spec lookup; UCIe-3D repair calculator; UI-level waveforms |
 
-Suggested order for a first read: Protocol Mappings → FDI → D2D Adapter → RDI → Logical PHY → Link Training → Sideband. For bring-up and debug, start with Link Training and Sideband.
+Suggested order for a first read: Protocol Mappings → FDI → D2D Adapter → RDI → Logical PHY → Link Training → Sideband. For bring-up and debug, start with Link Training and Sideband. The function directory lists the guides in stack order, top to bottom.
+
+## Using the desk
+
+| Area | What it does |
+| --- | --- |
+| Command bar (top) | Type a command and press Enter or **GO**. **LIGHT DESK** / **DARK DESK** switches colours; **READ ALL** shows every tab as one long page (press again for tabs). |
+| Context strip | Chapter, spec revision and the guide's key facts at a glance. |
+| Tabs | One numbered tab per section. Tab 0 is the block map (the stack map on the hub). A dot marks tabs you have read: a tab counts as read after about 2.5 s on it, or once scrolled into view in READ ALL. |
+| Function directory (left) | Every guide with its code; the current one is highlighted. |
+| Context panel (right) | Explains the selected box, arrow, rule card or signal row: what it is, why it exists, key facts and the spec reference, with a button to open the tab that covers it. With nothing selected it summarises the guide and shows read progress. On a phone it opens as a sheet from the bottom. |
+
+Commands (not case-sensitive):
+
+| Command | Result |
+| --- | --- |
+| `FDI`, `LTSM`, `SB`, … | Open that guide (codes in the table above) |
+| `HUB` | The hub page |
+| `MAP` | Tab 0, the block map |
+| `3` or `S3` | Tab 3 |
+| `WHY`, `RULES`, `LIVE`, `QUIZ`, `REFS` | That tab |
+| `NEXT`, `PREV` | Next or previous tab (keys `]` and `[` too) |
+| `ALL`, `TABS` | Read-all mode, or back to tabs |
+| `LIGHT`, `DARK` | Desk colours |
+| `RESET READ` | Clear the read marks for this page |
+| `HELP` | List the commands |
+
+Press `/` anywhere to jump to the command bar, and Esc to clear it or the current selection.
+
+**Block maps.** Every box and arrow is clickable. Arrow colours: amber solid for commands and requests, cyan solid for data, cyan dotted for returns, status and completions, violet dashed for sideband and management (each map's legend names what they carry there). Use **−**, **+**, **FIT** and **1x** to zoom, drag to pan, **LABELS** to hide arrow labels and **HIDE** to collapse the map (**SHOW** brings it back). Selecting an item dims everything not connected to it. Double-click a box on the hub's stack map to open that guide. Keyboard: Tab to an item, Enter to select it, Esc to clear.
+
+The desk remembers your colour choice and read marks in the browser's local storage, per page. Nothing leaves your machine.
 
 ## How to read a guide
 
 Every guide follows the same layout:
 
+0. **Block map**: the layer's parts and paths, clickable (see above).
 1. **Why it exists**: the problem the layer solves.
 2. **Where it sits and what it carries**: diagrams, signal or register tables.
 3. **Rules and flows**: state machines, handshakes, encodings.
@@ -118,9 +152,11 @@ ucie-field-guides/
 ├── index.html              Hub page (open this first)
 ├── guides/                 Built guides, one self-contained HTML file each
 ├── src/
-│   ├── template/           Shared <head>, CSS and the waveform engine
-│   ├── guides/<slug>/      Page sources: body*.html, data.js (FDI: standalone.html)
-│   └── hub/                Hub page source
+│   ├── series.json         Guide order, codes, chapters, context-panel text, online URLs
+│   ├── template/           Shared <head>, CSS, the waveform engine, the desk
+│   │                       (terminal.css, terminal.js) and the block-map engine (topo.js)
+│   ├── guides/<slug>/      Page sources: body*.html, data.js, topo.js (FDI: standalone.html)
+│   └── hub/                Hub page source, including its stack map (topo.js)
 ├── tools/
 │   ├── build.py            Rebuilds guides/ and index.html from src/
 │   └── check_site.py       Offline link and navigation checks
@@ -148,9 +184,11 @@ python tools/check_site.py     # broken links, anchors, navigation, external URL
 Where things live:
 
 - **Text and cards**: `src/guides/<slug>/body*.html`. Bodies are joined in file-name order.
-- **Navigation bar**: generated from the `GUIDES` list in `tools/build.py`. Each body has a `<!-- @nav -->` marker where it is inserted. To add a guide, add a folder under `src/guides/` and an entry to `GUIDES`.
+- **Guide list, codes and panel text**: `src/series.json`. It sets the order of the function directory, each guide's command code and aliases, the context strip and the default panel text. To add a guide, add a folder under `src/guides/` and an entry to `series.json`.
+- **Block map**: `src/guides/<slug>/topo.js` sets `window.TOPO` (boxes, arrows and the text the context panel shows for each). The build adds tab 0 when the file exists. Format: [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md#5-block-maps-topojs).
 - **Waveform scenarios and widgets**: `src/guides/<slug>/data.js` sets `window.PAGE`. A scenario has `id`, `tab`, `title`, `desc`, `ref`, `unit`, `n` (number of columns), optional `cw` (column width in px) and `gaps`, `sig` (rows) and `steps`. A row is `{ name, d: "lp"|"pl"|"sb"|"note", t: "bit"|"bus"|"note", v }`, where `v` is a `"0101…"` string for `bit` rows or an array of labels for `bus` and `note` rows. A step is `{ r: [first, last], t: title, x: text, w: optional note, s: spec reference }`.
-- **Look and feel**: `src/template/style.css` and `extra.css`; colors are CSS variables at the top of `style.css`, with a dark theme that follows the OS setting.
+- **Look and feel**: `src/template/style.css` and `extra.css` style the content; `src/template/terminal.css` lays out the desk and sets its dark and light colours, which override the content colours.
+- **Online copies**: `python tools/build.py --publish DIR` writes copies of every page into `DIR` whose links point at the online (claude.ai) editions listed in `series.json`. They are for republishing only; do not commit them.
 
 ## Contributing
 
