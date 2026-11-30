@@ -5,7 +5,7 @@ Checks index.html and guides/*.html for:
   * relative links whose file or #fragment does not exist
   * external URLs other than the optional Google Fonts stylesheet
   * duplicate element ids
-  * a series navigation bar that links back to the hub and to every guide
+  * a function directory (nav#tdir) on every page that links the hub and every guide
   * the hub linking to every guide
 
 Usage:
@@ -35,9 +35,9 @@ class PageScan(HTMLParser):
         a = dict(attrs)
         if a.get("id"):
             self.ids.append(a["id"])
-        if tag == "div" and a.get("id") == "series":
+        if tag == "nav" and a.get("id") == "tdir":
             self.in_series = 1
-        elif tag == "div" and self.in_series:
+        elif tag == "nav" and self.in_series:
             self.in_series += 1
         for key in ("href", "src"):
             if a.get(key):
@@ -46,7 +46,7 @@ class PageScan(HTMLParser):
                     self.series_links.append(a[key])
 
     def handle_endtag(self, tag):
-        if tag == "div" and self.in_series:
+        if tag == "nav" and self.in_series:
             self.in_series -= 1
 
 

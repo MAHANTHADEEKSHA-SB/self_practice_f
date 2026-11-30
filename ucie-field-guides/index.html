@@ -6,7 +6,7 @@
 <title>UCIe 3.0 Field Guides</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&family=IBM+Plex+Sans+Condensed:wght@500;600&family=IBM+Plex+Sans:ital,wght@0,400;0,500;0,600;1,400&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500;600&family=IBM+Plex+Sans+Condensed:wght@500;600&family=IBM+Plex+Sans:ital,wght@0,400;0,500;0,600;1,400&display=swap" rel="stylesheet">
 
 <style>
 /* Layout idea: a lab notebook for one interface. Theory sections read top to bottom; the
@@ -277,10 +277,305 @@ figcaption .ref { display: block; margin-top: 6px; }
 .flow p { margin: 0; font-size: 15px; }
 .grid > *, .twocol > *, .whys > *, .mini > * { min-width: 0; }
 code { overflow-wrap: anywhere; }
+/* ==========================================================================
+   UCIe spec terminal: desk layout shared by the hub and every guide.
+   Grid: command bar and tabs across the top; function directory (left),
+   page (centre) and context / interpretation panel (right).
+   Colour meaning is fixed across pages and diagrams:
+     amber  = command / control / request      (--lp)
+     cyan   = data / access                    (--pl)
+     dotted = return path (status, completion, cancel)
+     violet dashed = management / sideband / dependency (--sb)
+   ========================================================================== */
+body.term {
+  --bg: #0b0d10; --surface: #11151a; --surface2: #161b21; --ink: #d8dde3; --muted: #8b95a0; --line: #252c35;
+  --lp: #f0a23b; --pl: #4fc4de; --sb: #ab8ef5; --bad: #f27474; --ok: #62d394;
+  --hl: rgba(240, 162, 59, 0.10); --hlc: rgba(79, 196, 222, 0.12); --code: #1a2028;
+  --font-display: "IBM Plex Mono", ui-monospace, "SFMono-Regular", Menlo, monospace;
+  --font-body: "IBM Plex Mono", ui-monospace, "SFMono-Regular", Menlo, monospace;
+  --tbar-h: 96px; --toc-h: 44px; --dir-w: 214px; --ctx-w: 290px;
+  color-scheme: dark;
+  margin: 0; background: var(--bg); color: var(--ink); font-family: var(--font-body);
+  font-size: 14.5px; line-height: 1.65;
+  display: grid; grid-template-columns: var(--dir-w) minmax(0, 1fr) var(--ctx-w);
+  grid-template-rows: auto auto auto 1fr auto; min-height: 100vh;
+}
+html[data-desk="light"] body.term {
+  --bg: #f3f0e8; --surface: #fbfaf6; --surface2: #f0ece2; --ink: #1c2229; --muted: #5d6670; --line: #d8d2c4;
+  --lp: #a85a07; --pl: #0b7590; --sb: #6a4cc0; --bad: #b3261e; --ok: #1f7a46;
+  --hl: rgba(168, 90, 7, 0.09); --hlc: rgba(11, 117, 144, 0.10); --code: #ebe6da;
+  color-scheme: light;
+}
+html { scroll-padding-top: calc(var(--tbar-h, 96px) + var(--toc-h, 44px) + 12px); }
+
+/* ---- grid placement ---- */
+body.term > .tbar { grid-column: 1 / -1; grid-row: 1; position: sticky; top: 0; z-index: 30; }
+body.term > nav.toc { grid-column: 1 / -1; grid-row: 2; position: sticky; top: var(--tbar-h); z-index: 29; }
+body.term > header.top { grid-column: 2; grid-row: 3; min-width: 0; }
+body.term > main { grid-column: 2; grid-row: 4; min-width: 0; }
+body.term > footer { grid-column: 2; grid-row: 5; min-width: 0; }
+body.term > .tdir { grid-column: 1; grid-row: 3 / 6; border-right: 1px solid var(--line); background: var(--bg); min-width: 0; }
+body.term > .tctx { grid-column: 3; grid-row: 3 / 6; border-left: 1px solid var(--line); background: var(--bg); min-width: 0; }
+.tdir-in, .tctx-in { position: sticky; top: calc(var(--tbar-h) + var(--toc-h)); max-height: calc(100vh - var(--tbar-h) - var(--toc-h)); overflow-y: auto; scrollbar-width: thin; }
+body.term .wrap { max-width: 1080px; padding: 0 28px; }
+
+/* ---- command bar ---- */
+.tbar { background: var(--bg); border-bottom: 1px solid var(--line); }
+.tb1 { display: flex; align-items: stretch; gap: 14px; padding: 12px 20px 8px; flex-wrap: wrap; }
+.brand { display: flex; align-items: baseline; gap: 10px; text-decoration: none; white-space: nowrap; align-self: center; }
+.brand b { color: var(--lp); font-size: 22px; letter-spacing: 0.06em; font-weight: 600; }
+.brand span { color: var(--lp); opacity: 0.8; font-size: 12.5px; letter-spacing: 0.08em; }
+.fn { flex: 1 1 360px; display: flex; min-width: 0; border: 1px solid var(--line); background: var(--surface); }
+.fn label { color: var(--lp); font-size: 12.5px; letter-spacing: 0.06em; padding: 0 12px; display: flex; align-items: center; border-right: 1px solid var(--line); white-space: nowrap; cursor: text; }
+.fn input { flex: 1; min-width: 0; background: transparent; border: 0; color: var(--ink); font: inherit; font-size: 14px; padding: 9px 12px; letter-spacing: 0.04em; text-transform: uppercase; }
+.fn input::placeholder { color: var(--muted); opacity: 0.9; letter-spacing: 0.06em; }
+.fn input:focus { outline: none; }
+.fn:focus-within { border-color: var(--lp); }
+.fn button { background: transparent; border: 0; border-left: 1px solid var(--line); color: var(--lp); font: inherit; font-weight: 600; letter-spacing: 0.08em; padding: 0 16px; cursor: pointer; }
+.fn button:hover { background: var(--hl); }
+.tbtn { background: transparent; border: 1px solid var(--line); color: var(--ink); font: inherit; font-size: 12.5px; letter-spacing: 0.08em; padding: 7px 14px; cursor: pointer; white-space: nowrap; }
+.tbtn:hover { border-color: var(--lp); color: var(--lp); }
+.tbtn[aria-pressed="true"] { border-color: var(--lp); color: var(--lp); background: var(--hl); }
+.tbtn.ctxbtn { display: none; }
+.tb2 { display: flex; flex-wrap: wrap; gap: 4px 22px; padding: 0 20px 10px; font-size: 12px; letter-spacing: 0.04em; text-transform: uppercase; }
+.tb2 span { color: var(--ink); white-space: nowrap; }
+.tb2 i { font-style: normal; color: var(--lp); margin-right: 6px; }
+.tb2 .ok { color: var(--ok); }
+.tb2 .warn { color: var(--lp); }
+.fn-msg { position: absolute; right: 20px; top: 100%; margin-top: 4px; font-size: 12px; letter-spacing: 0.05em; padding: 4px 10px; background: var(--surface); border: 1px solid var(--line); color: var(--bad); pointer-events: none; }
+.fn-msg:empty { display: none; }
+.fn-msg.good { color: var(--ok); }
+.help { position: absolute; left: 20px; right: 20px; top: 100%; margin-top: 4px; background: var(--surface); border: 1px solid var(--lp); padding: 14px 18px; font-size: 13px; max-width: 760px; z-index: 40; box-shadow: 0 12px 30px rgba(0, 0, 0, 0.35); }
+.help h4 { margin: 0 0 8px; color: var(--lp); font-size: 12px; letter-spacing: 0.1em; }
+.help dl { display: grid; grid-template-columns: max-content 1fr; gap: 4px 16px; margin: 0; }
+.help dt { color: var(--lp); }
+.help dd { margin: 0; color: var(--muted); }
+.tbar { position: sticky; }
+
+/* ---- section tabs (the old table of contents) ---- */
+body.term nav.toc { background: var(--bg); border-bottom: 1px solid var(--line); }
+body.term nav.toc .wrap { max-width: none; padding: 0 12px 0 20px; gap: 2px; scrollbar-width: thin; }
+body.term nav.toc a { font-size: 12.5px; letter-spacing: 0.05em; text-transform: uppercase; color: var(--muted); border-radius: 0; padding: 11px 12px 9px; border-bottom: 2px solid transparent; }
+body.term nav.toc a b { color: var(--lp); font-weight: 500; margin-right: 6px; }
+body.term nav.toc a:hover { background: transparent; color: var(--ink); }
+body.term nav.toc a[aria-current="true"] { color: var(--lp); border-bottom-color: var(--lp); }
+body.term nav.toc a.read::after { content: ""; display: inline-block; width: 5px; height: 5px; background: var(--ok); margin-left: 7px; vertical-align: 2px; }
+
+/* ---- tabbed mode: one section at a time ---- */
+body.term.tabbed main > section:not(.on) { display: none; }
+body.term.tabbed main > section { padding-top: 26px; min-height: 50vh; }
+body.term main > section { border-bottom: 1px solid var(--line); padding-bottom: 28px; }
+body.term.tabbed main > section { border-bottom: 0; }
+.tnext { display: none; justify-content: space-between; gap: 12px; margin-top: 30px; padding-top: 14px; border-top: 1px solid var(--line); flex-wrap: wrap; }
+body.term.tabbed .tnext { display: flex; }
+.tnext a { color: var(--muted); text-decoration: none; font-size: 12.5px; letter-spacing: 0.05em; text-transform: uppercase; border: 1px solid var(--line); padding: 8px 12px; }
+.tnext a:hover { color: var(--lp); border-color: var(--lp); }
+.tnext a b { color: var(--lp); font-weight: 500; }
+
+/* ---- function directory ---- */
+.ph { font-size: 12px; letter-spacing: 0.12em; color: var(--lp); padding: 16px 18px 12px; border-bottom: 1px solid var(--line); display: flex; justify-content: space-between; align-items: center; gap: 8px; text-transform: uppercase; }
+.tdir a.di { display: grid; grid-template-columns: 30px 1fr auto; gap: 0 10px; padding: 11px 16px 11px 14px; text-decoration: none; color: var(--ink); border-bottom: 1px solid var(--line); border-left: 3px solid transparent; }
+.tdir a.di:hover { background: var(--surface); }
+.tdir a.di .dn { color: var(--muted); font-size: 12px; grid-row: 1 / 3; padding-top: 2px; }
+.tdir a.di .dc { font-weight: 600; letter-spacing: 0.06em; font-size: 13.5px; }
+.tdir a.di .dl { grid-column: 2; color: var(--muted); font-size: 12px; line-height: 1.4; }
+.tdir a.di .dp { grid-column: 3; grid-row: 1; font-size: 11px; color: var(--ok); }
+.tdir a.di[aria-current="page"] { background: var(--hl); border-left-color: var(--lp); }
+.tdir a.di[aria-current="page"] .dc { color: var(--lp); }
+.tdir .dsep { padding: 10px 16px 6px; font-size: 11px; letter-spacing: 0.12em; color: var(--muted); text-transform: uppercase; }
+
+/* ---- context / interpretation panel ---- */
+.tctx .blk { padding: 14px 18px 16px; border-bottom: 1px solid var(--line); }
+.tctx h4 { margin: 0 0 8px; font-size: 12px; letter-spacing: 0.12em; color: var(--lp); font-weight: 500; text-transform: uppercase; }
+.tctx p { margin: 0; font-size: 13.5px; line-height: 1.6; max-width: none; }
+.tctx .code { color: var(--lp); font-weight: 600; letter-spacing: 0.06em; margin-bottom: 6px; }
+.kv { display: grid; grid-template-columns: max-content minmax(0, 1fr); margin: 12px 0 0; font-size: 12px; letter-spacing: 0.04em; }
+.kv dt, .kv dd { padding: 7px 0; border-top: 1px solid var(--line); margin: 0; text-transform: uppercase; }
+.kv dt { color: var(--muted); padding-right: 12px; }
+.kv dd { color: var(--lp); text-align: right; overflow-wrap: anywhere; }
+.kv dd.ok { color: var(--ok); }
+.kv dd.no { color: var(--muted); }
+.ckey { display: grid; gap: 7px; font-size: 12.5px; color: var(--muted); }
+.ckey span { display: flex; align-items: center; gap: 10px; }
+.ckey svg { flex: none; }
+.stags { display: grid; grid-template-columns: max-content 1fr; gap: 8px 12px; font-size: 12.5px; color: var(--muted); align-items: center; }
+#ctx-close { display: none; background: transparent; border: 1px solid var(--line); color: var(--ink); font: inherit; padding: 2px 9px; cursor: pointer; }
+
+/* selection */
+.csel { background: var(--surface); border-left: 3px solid var(--lp) !important; }
+.csel[hidden] { display: none; }
+.csel .ty { display: inline-block; font-size: 11px; letter-spacing: 0.08em; padding: 1px 7px; border: 1px solid currentColor; margin-bottom: 8px; text-transform: uppercase; }
+.csel .ty.t-cmd { color: var(--lp); } .csel .ty.t-data { color: var(--pl); } .csel .ty.t-ret { color: var(--pl); border-style: dotted; } .csel .ty.t-mgmt { color: var(--sb); border-style: dashed; } .csel .ty.t-node { color: var(--ink); } .csel .ty.t-rule { color: var(--lp); } .csel .ty.t-sig { color: var(--pl); }
+.csel .st { font-size: 15px; font-weight: 600; color: var(--ink); margin: 0 0 8px; line-height: 1.4; }
+.csel .sl { font-size: 11px; letter-spacing: 0.1em; color: var(--muted); margin: 12px 0 4px; text-transform: uppercase; }
+.csel ul { margin: 0; padding-left: 16px; font-size: 13px; line-height: 1.55; }
+.csel ul li { margin: 3px 0; }
+.csel .src { margin-top: 10px; font-size: 12px; }
+.csel .rel { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 6px; }
+.csel .rel button, .csel .go { background: transparent; border: 1px solid var(--line); color: var(--ink); font: inherit; font-size: 11.5px; padding: 4px 8px; cursor: pointer; text-decoration: none; text-align: left; }
+.csel .rel button:hover, .csel .go:hover { border-color: var(--lp); color: var(--lp); }
+.csel .go { display: inline-block; margin-top: 12px; color: var(--lp); border-color: var(--lp); letter-spacing: 0.06em; text-transform: uppercase; }
+.csel .acts { display: flex; flex-wrap: wrap; gap: 8px; }
+
+/* ---- page content restyle ---- */
+body.term header.top { background: transparent; border-bottom: 0; }
+body.term .hero { padding-top: 22px; padding-bottom: 4px; gap: 10px; }
+/* in tab mode the full introduction shows on the first reading tab; elsewhere just the title */
+body.term.tabbed:not(.intro) .hero > :not(.eyebrow):not(h1) { display: none; }
+body.term.tabbed:not(.intro) .hero { padding-top: 16px; gap: 2px; }
+body.term.tabbed:not(.intro) h1 { font-size: clamp(17px, 1.6vw, 21px); }
+body.term .eyebrow { color: var(--lp); letter-spacing: 0.12em; font-size: 11.5px; }
+body.term h1 { color: var(--lp); font-size: clamp(24px, 2.6vw, 34px); font-weight: 600; letter-spacing: 0.01em; }
+body.term h2 { color: var(--lp); font-size: clamp(20px, 2vw, 26px); font-weight: 600; }
+body.term h2 .sn { color: var(--muted); font-weight: 400; margin-right: 10px; font-size: 0.62em; letter-spacing: 0.14em; vertical-align: 3px; }
+body.term h3 { color: var(--ink); font-size: 16px; }
+body.term .lede { font-size: 14.5px; color: var(--muted); max-width: 78ch; }
+body.term .sub, body.term p { max-width: 80ch; }
+body.term a { color: var(--pl); }
+body.term code { border-radius: 2px; font-size: 0.92em; }
+body.term .card, body.term figure, body.term .tbl-wrap, body.term .viewer, body.term .wcard, body.term .callout, body.term pre,
+body.term #quiz details, body.term .stage div, body.term .mini .card { border-radius: 0; }
+body.term .card { background: var(--surface); }
+body.term .tagline { color: var(--lp); text-transform: uppercase; letter-spacing: 0.08em; font-size: 11.5px; }
+body.term th { letter-spacing: 0.08em; }
+body.term .chip { font-family: var(--font-body); border-radius: 0; font-size: 12px; text-transform: uppercase; letter-spacing: 0.05em; padding: 5px 10px; }
+body.term .chip[aria-pressed="true"] { background: var(--lp); border-color: var(--lp); color: var(--bg); }
+body.term .btn { font-family: var(--font-body); border-radius: 0; font-size: 12.5px; letter-spacing: 0.05em; text-transform: uppercase; }
+body.term .btn.primary { background: var(--lp); border-color: var(--lp); color: var(--bg); }
+body.term .tab { font-family: var(--font-body); border-radius: 0; font-size: 12.5px; text-transform: uppercase; letter-spacing: 0.04em; }
+body.term .tab[aria-selected="true"] { color: var(--lp); box-shadow: inset 0 2px 0 var(--lp); }
+body.term .dot { border-radius: 0; }
+body.term .dot[aria-current="step"] { background: var(--lp); border-color: var(--lp); color: var(--bg); }
+body.term .kind { border-radius: 0; }
+body.term .wcard .rule { border-radius: 0; }
+body.term .wcard .ex { border-radius: 0; }
+body.term .wcard { cursor: pointer; }
+body.term .wcard.picked { border-color: var(--lp); box-shadow: inset 3px 0 0 var(--lp); }
+body.term #sigbody tr { cursor: pointer; }
+@media (max-width: 640px) { body.term .tbl-wrap table:has(th:nth-child(4)) { min-width: 680px; } }
+body.term #sigbody tr.picked td { background: var(--hl); }
+body.term footer { font-size: 12px; }
+body.term .series { display: none; }
+body.term .legend { font-size: 12px; }
+
+/* ---- interactive block diagram ---- */
+.topo { border: 1px solid var(--line); background: var(--surface); }
+.tp-head { padding: 14px 16px 10px; border-bottom: 1px solid var(--line); }
+.tp-title { color: var(--lp); font-size: 14px; letter-spacing: 0.02em; }
+.tp-title b { font-weight: 600; }
+.tp-sub { color: var(--pl); font-size: 12px; margin-top: 3px; }
+.tp-bar { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; padding: 10px 16px; border-bottom: 1px solid var(--line); }
+.tp-bar button { background: transparent; border: 1px solid var(--line); color: var(--ink); font: inherit; font-size: 12.5px; padding: 5px 11px; cursor: pointer; min-width: 36px; letter-spacing: 0.05em; }
+.tp-bar button:hover { border-color: var(--lp); color: var(--lp); }
+.tp-bar button[aria-pressed="true"] { border-color: var(--lp); color: var(--lp); }
+.tp-bar .zl { color: var(--muted); font-size: 11.5px; margin-left: 6px; }
+.tp-leg { display: flex; flex-wrap: wrap; gap: 6px 20px; padding: 10px 16px; border-bottom: 1px solid var(--line); font-size: 12px; color: var(--ink); }
+.tp-leg span { display: inline-flex; align-items: center; gap: 8px; }
+.tp-hint { text-align: right; padding: 6px 16px; font-size: 11.5px; color: var(--muted); border-bottom: 1px solid var(--line); }
+.tp-canvas { overflow: auto; background: var(--bg); background-image: radial-gradient(color-mix(in srgb, var(--line) 70%, transparent) 1px, transparent 1px); background-size: 22px 22px; cursor: grab; max-height: 78vh; overscroll-behavior: contain; }
+.tp-canvas.drag { cursor: grabbing; user-select: none; }
+.tp-canvas[hidden] { display: none; }
+.tp-canvas svg { display: block; }
+.topo.nolab .te-lab { display: none; }
+/* nodes */
+.tn { cursor: pointer; }
+.tn .bx { fill: var(--surface); stroke: var(--muted); stroke-width: 1.3; }
+.tn.k-focus .bx { stroke: var(--lp); stroke-width: 2.2; fill: color-mix(in srgb, var(--lp) 7%, var(--surface)); }
+.tn.k-iface .bx { stroke: var(--pl); stroke-width: 1.6; }
+.tn.k-remote .bx { stroke-dasharray: 6 4; }
+.tn.k-group .bx { fill: none; stroke: var(--line); stroke-width: 1.3; stroke-dasharray: 5 4; }
+.tn.k-group { cursor: default; }
+.tn.k-group.info { cursor: pointer; }
+.tn .lb { font-family: var(--font-mono); font-size: 17px; font-weight: 600; fill: var(--pl); text-anchor: middle; }
+.tn.k-focus .lb { fill: var(--lp); }
+.tn.k-group .lb { font-size: 13px; font-weight: 500; fill: var(--muted); text-anchor: start; letter-spacing: 0.08em; }
+.tn .sb { font-family: var(--font-mono); font-size: 13px; fill: var(--ink); text-anchor: middle; opacity: 0.85; }
+.tn .tg rect { fill: var(--bg); stroke: var(--muted); stroke-width: 1; }
+.tn .tg text { font-family: var(--font-mono); font-size: 11px; font-weight: 600; fill: var(--ink); letter-spacing: 0.06em; }
+.tn:hover .bx, .tn:focus .bx { stroke: var(--lp); }
+.tn:focus { outline: none; }
+.tn.sel .bx { stroke: var(--lp); stroke-width: 2.6; }
+/* edges */
+.te { cursor: pointer; }
+.te .hit { stroke: transparent; stroke-width: 14; fill: none; }
+.te .ln { fill: none; stroke-width: 2.2; }
+.te.t-cmd .ln { stroke: var(--lp); }
+.te.t-data .ln { stroke: var(--pl); }
+.te.t-ret .ln { stroke: var(--pl); stroke-dasharray: 2 5; stroke-linecap: round; stroke-width: 2.4; }
+.te.t-mgmt .ln { stroke: var(--sb); stroke-dasharray: 8 5; stroke-width: 1.8; }
+.te:hover .ln, .te:focus .ln, .te.sel .ln { stroke-width: 3.4; }
+.te:focus { outline: none; }
+.te-lab rect { fill: var(--surface); stroke: var(--line); stroke-width: 1; }
+.te-lab text { font-family: var(--font-mono); font-size: 13px; font-weight: 500; fill: var(--ink); text-anchor: middle; }
+.te.sel .te-lab rect, .te:hover .te-lab rect { stroke: var(--lp); }
+.topo.picking .tn:not(.near):not(.sel):not(.k-group), .topo.picking .te:not(.near):not(.sel) { opacity: 0.32; }
+.mk-cmd { fill: var(--lp); } .mk-data, .mk-ret { fill: var(--pl); } .mk-mgmt { fill: var(--sb); }
+
+/* hub cards in the terminal */
+body.term .gcard .ch { color: var(--lp); }
+body.term .gcard .go { color: var(--lp); }
+
+/* ---- narrow screens: one column, directory as a strip, context as a sheet ---- */
+@media (max-width: 1320px) {
+  body.term { --ctx-w: 262px; --dir-w: 188px; }
+  body.term .wrap { padding: 0 22px; }
+}
+@media (max-width: 980px) {
+  body.term { grid-template-columns: minmax(0, 1fr); grid-template-rows: auto auto auto auto auto auto; }
+  body.term > .tdir { grid-column: 1; grid-row: 3; border-right: 0; border-bottom: 1px solid var(--line); }
+  body.term > header.top { grid-column: 1; grid-row: 4; }
+  body.term > main { grid-column: 1; grid-row: 5; }
+  body.term > footer { grid-column: 1; grid-row: 6; }
+  .tdir-in { position: static; max-height: none; display: flex; overflow-x: auto; overflow-y: hidden; }
+  .tdir .ph, .tdir .dsep { display: none; }
+  .tdir a.di { display: flex; gap: 6px; align-items: baseline; border-bottom: 0; border-left: 0; border-bottom: 2px solid transparent; padding: 9px 12px; white-space: nowrap; }
+  .tdir a.di .dl, .tdir a.di .dp { display: none; }
+  .tdir a.di[aria-current="page"] { border-bottom-color: var(--lp); }
+  body.term > .tbar { position: static; }
+  body.term > nav.toc { top: 0; }
+  html { scroll-padding-top: calc(var(--toc-h, 44px) + 10px); }
+  .tb1 .tbtn { padding: 6px 8px; font-size: 11px; letter-spacing: 0.04em; }
+  .tb2 { flex-wrap: nowrap; overflow-x: auto; scrollbar-width: none; }
+  .brand b { font-size: 19px; }
+  body.term > .tctx { position: fixed; left: 0; right: 0; bottom: 0; top: auto; z-index: 50; max-height: 62vh; border-left: 0; border-top: 2px solid var(--lp); transform: translateY(105%); transition: transform 0.2s ease; box-shadow: 0 -12px 30px rgba(0, 0, 0, 0.4); }
+  body.term.ctx-open > .tctx { transform: none; }
+  .tctx-in { position: static; max-height: 62vh; }
+  #ctx-close { display: inline-block; }
+  .tbtn.ctxbtn { display: inline-block; }
+  body.term .wrap { padding: 0 16px; }
+  .tb1 { padding: 10px 14px 8px; gap: 8px; }
+  .tb2 { padding: 0 14px 8px; gap: 2px 14px; font-size: 11px; }
+  .brand span { display: none; }
+  .fn { order: 5; flex-basis: 100%; }
+}
+@media (prefers-reduced-motion: reduce) { body.term > .tctx { transition: none; } }
+@media print {
+  body.term { display: block; }
+  .tbar, body.term nav.toc, .tdir, .tctx, .tnext, .tp-bar, .tp-hint { display: none !important; }
+  body.term.tabbed main > section, body.term.tabbed > header.top { display: block !important; }
+}
 
 </style>
+<script>try{if(localStorage.getItem("ucie-desk")==="light")document.documentElement.setAttribute("data-desk","light")}catch(e){}</script>
 </head>
-<body>
+<body class="term" data-slug="hub">
+<header class="tbar">
+  <div class="tb1">
+    <a class="brand" href="index.html" title="All guides"><b>UCIe</b><span>// SPEC TERMINAL</span></a>
+    <form class="fn" id="fn" role="search" autocomplete="off">
+      <label for="fn-in">FUNCTION &gt;</label>
+      <input id="fn-in" name="fn" list="fn-list" placeholder="FDI · LTSM · MAP · 3 · HELP" spellcheck="false" autocapitalize="characters">
+      <button type="submit">GO</button>
+    </form>
+    <button type="button" class="tbtn" id="desk" aria-pressed="false">LIGHT DESK</button>
+    <button type="button" class="tbtn" id="readall" aria-pressed="false">READ ALL</button>
+    <button type="button" class="tbtn ctxbtn" id="ctx-open">CONTEXT</button>
+  </div>
+  <div class="tb2"><span><i>Context</i>UCIe 3.0 / HUB</span><span><i>SPEC</i>UCIe 3.0 · v1.0 · 5 Aug 2025</span><span><i>GUIDES</i>11</span><span><i>RATES</i>4–64 GT/s</span><span><i>SPEC NOTES</i>4</span><span class="ok">Reference mode / study notes · verify at cited page</span></div>
+  <div class="fn-msg" id="fn-msg" role="status" aria-live="polite"></div>
+  <div class="help" id="help" hidden><h4>FUNCTIONS · TYPE IN THE BAR, THEN GO</h4><dl><dt>PROTO · FDI · D2D · RDI …</dt><dd>open that guide (codes as in the function directory)</dd><dt>HUB</dt><dd>all guides and the whole-stack map</dd><dt>MAP</dt><dd>the block map of this page</dd><dt>3 or S3</dt><dd>tab 3</dd><dt>WHY · RULES · LIVE · QUIZ · REFS</dt><dd>jump to that tab</dd><dt>NEXT · PREV</dt><dd>next or previous tab (keys ] and [ work too)</dd><dt>ALL · TABS</dt><dd>read every tab as one page, or go back to tabs</dd><dt>LIGHT · DARK</dt><dd>desk colours</dd><dt>RESET READ</dt><dd>clear the read marks for this page</dd><dt>/</dt><dd>focus this bar from anywhere; Esc clears it</dd></dl></div>
+  <datalist id="fn-list"><option value="PROTO">Protocol Mappings</option><option value="FDI">Flit-aware D2D Interface</option><option value="D2D">Die-to-Die Adapter</option><option value="RDI">Raw D2D Interface</option><option value="LPHY">Logical PHY</option><option value="LTSM">Link Training</option><option value="ELEC">Electrical &amp; UCIe-3D</option><option value="SB">Sideband</option><option value="MGMT">Manageability &amp; UDA</option><option value="REGS">Registers &amp; Discovery</option><option value="RTMR">Retimers &amp; Compliance</option><option value="HUB">All guides</option><option value="MAP">Block map</option><option value="HELP">Commands</option></datalist>
+</header>
 <header class="top">
   <div class="wrap hero">
     <div class="eyebrow">UCIe Specification Revision 3.0, Version 1.0 · August 5, 2025</div>
@@ -389,7 +684,19 @@ code { overflow-wrap: anywhere; }
 </div></section>
 </main>
 <footer><div class="wrap">Built from the UCIe Specification Revision 3.0, Version 1.0 (August 5, 2025). The guides explain and index the spec; for sign-off, check the spec itself at the cited page.</div></footer>
-
+<nav class="tdir" id="tdir" aria-label="Function directory"><div class="tdir-in"><div class="ph">Function directory</div><a class="di" data-slug="hub" href="index.html" aria-current="page"><span class="dn">00</span><span class="dc">HUB</span><span class="dp"></span><span class="dl">All guides · stack map</span></a><a class="di" data-slug="protocol-mappings" href="guides/protocol-mappings.html"><span class="dn">01</span><span class="dc">PROTO</span><span class="dp"></span><span class="dl">Protocol Mappings</span></a><a class="di" data-slug="fdi" href="guides/fdi.html"><span class="dn">02</span><span class="dc">FDI</span><span class="dp"></span><span class="dl">Flit-aware D2D Interface</span></a><a class="di" data-slug="d2d-adapter" href="guides/d2d-adapter.html"><span class="dn">03</span><span class="dc">D2D</span><span class="dp"></span><span class="dl">Die-to-Die Adapter</span></a><a class="di" data-slug="rdi" href="guides/rdi.html"><span class="dn">04</span><span class="dc">RDI</span><span class="dp"></span><span class="dl">Raw D2D Interface</span></a><a class="di" data-slug="logical-phy" href="guides/logical-phy.html"><span class="dn">05</span><span class="dc">LPHY</span><span class="dp"></span><span class="dl">Logical PHY</span></a><a class="di" data-slug="link-training" href="guides/link-training.html"><span class="dn">06</span><span class="dc">LTSM</span><span class="dp"></span><span class="dl">Link Training</span></a><a class="di" data-slug="electrical-ucie-3d" href="guides/electrical-ucie-3d.html"><span class="dn">07</span><span class="dc">ELEC</span><span class="dp"></span><span class="dl">Electrical &amp; UCIe-3D</span></a><a class="di" data-slug="sideband" href="guides/sideband.html"><span class="dn">08</span><span class="dc">SB</span><span class="dp"></span><span class="dl">Sideband</span></a><a class="di" data-slug="manageability-uda" href="guides/manageability-uda.html"><span class="dn">09</span><span class="dc">MGMT</span><span class="dp"></span><span class="dl">Manageability &amp; UDA</span></a><a class="di" data-slug="registers-discovery" href="guides/registers-discovery.html"><span class="dn">10</span><span class="dc">REGS</span><span class="dp"></span><span class="dl">Registers &amp; Discovery</span></a><a class="di" data-slug="retimers-compliance" href="guides/retimers-compliance.html"><span class="dn">11</span><span class="dc">RTMR</span><span class="dp"></span><span class="dl">Retimers &amp; Compliance</span></a></div></nav>
+<aside class="tctx" aria-label="Context and interpretation"><div class="tctx-in">
+  <div class="ph">Context / interpretation <button type="button" id="ctx-close" aria-label="Close the context panel">×</button></div>
+  <div class="blk csel" id="csel" hidden></div>
+  <div class="blk"><div class="code">HUB</div><p>Entry point: the whole UCIe stack as a clickable map, every guide, reading paths, a topic finder and the spec notes found while building.</p>
+    <dl class="kv"><dt>Content</dt><dd>Reference</dd><dt>Function</dt><dd>Index / layer map</dd><dt>Chapters</dt><dd>Rev 3.0 · v1.0</dd>
+    <dt>Tab</dt><dd id="kv-tab">—</dd><dt>Read status</dt><dd id="kv-status" class="no">Not read</dd><dt>Progress</dt><dd id="kv-prog">—</dd></dl></div>
+  <div class="blk"><h4>Why this block exists</h4><p>The spec is organized by chapter, not by how a link actually works. The map shows how the pieces connect before you open a guide.</p></div>
+  <div class="blk"><h4>Colour key</h4><div class="ckey"><span><svg width="34" height="8" aria-hidden="true"><line x1="1" y1="4" x2="33" y2="4" stroke="var(--lp)" stroke-width="2.4"/></svg>Command / control / request</span><span><svg width="34" height="8" aria-hidden="true"><line x1="1" y1="4" x2="33" y2="4" stroke="var(--pl)" stroke-width="2.4"/></svg>Data / access</span><span><svg width="34" height="8" aria-hidden="true"><line x1="1" y1="4" x2="33" y2="4" stroke="var(--pl)" stroke-width="2.6" stroke-dasharray="2 5" stroke-linecap="round"/></svg>Return path / status / completion</span><span><svg width="34" height="8" aria-hidden="true"><line x1="1" y1="4" x2="33" y2="4" stroke="var(--sb)" stroke-width="2" stroke-dasharray="8 5"/></svg>Management / sideband / dependency</span></div>
+    <p style="margin-top:10px;font-size:12.5px;color:var(--muted)">In waveforms: amber rows are driven by the upper side (lp_*), cyan rows by the lower side (pl_*), violet rows are sideband.</p></div>
+  <div class="blk"><h4>Source tags</h4><div class="stags"><span><span class="kind spec">Spec</span></span><span>stated in the spec</span><span><span class="kind derived">Derived</span></span><span>worked out from spec values</span><span><span class="kind illus">Illustrative</span></span><span>example values</span><span><span class="kind bg">Background</span></span><span>outside UCIe</span></div></div>
+</div></aside>
+<script>window.TERM = {"slug": "hub", "code": "HUB", "hub": "index.html", "guides": [{"code": "PROTO", "href": "guides/protocol-mappings.html", "aliases": ["PROTOCOL", "PROTOCOLS", "MAPPING", "PCIE", "CXL", "STREAMING"]}, {"code": "FDI", "href": "guides/fdi.html", "aliases": ["FLIT-AWARE"]}, {"code": "D2D", "href": "guides/d2d-adapter.html", "aliases": ["ADAPTER", "ADP", "RETRY", "CRC"]}, {"code": "RDI", "href": "guides/rdi.html", "aliases": ["RAW"]}, {"code": "LPHY", "href": "guides/logical-phy.html", "aliases": ["LOGICAL", "PHY", "LANES", "REPAIR"]}, {"code": "LTSM", "href": "guides/link-training.html", "aliases": ["TRAINING", "TRAIN", "MBTRAIN"]}, {"code": "ELEC", "href": "guides/electrical-ucie-3d.html", "aliases": ["ELECTRICAL", "AFE", "3D", "UCIE-3D", "CLOCKING"]}, {"code": "SB", "href": "guides/sideband.html", "aliases": ["SIDEBAND", "SIDE"]}, {"code": "MGMT", "href": "guides/manageability-uda.html", "aliases": ["MANAGEABILITY", "MTP", "UDA", "MANAGEMENT"]}, {"code": "REGS", "href": "guides/registers-discovery.html", "aliases": ["REGISTERS", "REG", "DVSEC", "MAILBOX", "DISCOVERY"]}, {"code": "RTMR", "href": "guides/retimers-compliance.html", "aliases": ["RETIMER", "RETIMERS", "COMPLIANCE", "COMP", "GOLDEN"]}]};</script>
 <script>
 (function () {
   var U = {
@@ -473,6 +780,327 @@ code { overflow-wrap: anywhere; }
     tr.innerHTML = "<td>" + e(t[0]) + "</td><td><a href=\"" + U[t[1]] + "\">" + e(N[t[1]]) + "</a></td><td>" + e(t[2]) + "</td>";
     tb.appendChild(tr);
   });
+})();
+
+</script>
+<script>
+/* Terminal desk behaviour: section tabs, function bar, light desk, read status,
+   function directory progress and the context / interpretation panel. */
+(function () {
+  "use strict";
+  var T = window.TERM || {};
+  var root = document.documentElement, body = document.body;
+  function $(id) { return document.getElementById(id); }
+  function esc(s) { return String(s == null ? "" : s).replace(/[&<>"]/g, function (c) { return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]; }); }
+  function pad(n) { n = String(n); return n.length < 2 ? "0" + n : n; }
+  function store(k, v) {
+    try {
+      if (v === undefined) return window.localStorage.getItem(k);
+      window.localStorage.setItem(k, v);
+    } catch (e) { /* storage unavailable (private mode, sandbox): features degrade quietly */ }
+    return null;
+  }
+  function toTop() { try { window.scrollTo({ top: 0, behavior: "instant" }); } catch (e) { window.scrollTo(0, 0); } }
+
+  /* ---------- light desk ---------- */
+  var deskBtn = $("desk");
+  function setDesk(light, save) {
+    if (light) root.setAttribute("data-desk", "light"); else root.removeAttribute("data-desk");
+    if (deskBtn) { deskBtn.setAttribute("aria-pressed", light ? "true" : "false"); deskBtn.textContent = light ? "DARK DESK" : "LIGHT DESK"; }
+    if (save) store("ucie-desk", light ? "light" : "dark");
+  }
+  setDesk(root.getAttribute("data-desk") === "light", false);
+  if (deskBtn) deskBtn.addEventListener("click", function () { setDesk(root.getAttribute("data-desk") !== "light", true); });
+
+  /* ---------- sticky bar heights ---------- */
+  var tbar = document.querySelector(".tbar"), toc = document.querySelector("nav.toc");
+  function measure() {
+    if (tbar) body.style.setProperty("--tbar-h", tbar.offsetHeight + "px");
+    if (toc) body.style.setProperty("--toc-h", toc.offsetHeight + "px");
+    root.style.setProperty("--tbar-h", (tbar ? tbar.offsetHeight : 0) + "px");
+    root.style.setProperty("--toc-h", (toc ? toc.offsetHeight : 0) + "px");
+  }
+
+  /* ---------- sections become tabs ---------- */
+  var main = document.querySelector("main");
+  var secs = main ? Array.prototype.filter.call(main.children, function (c) { return c.tagName === "SECTION" && c.id; }) : [];
+  var short = {};
+  if (toc) Array.prototype.forEach.call(toc.querySelectorAll("a[href^='#']"), function (a) {
+    short[a.getAttribute("href").slice(1)] = a.textContent.replace(/^\s*\d+\s*·\s*/, "").replace(/\s+/g, " ").trim();
+  });
+  var byId = {};
+  secs.forEach(function (s, i) {
+    var h = s.querySelector("h2"), txt = h ? h.textContent.replace(/\s+/g, " ").trim() : s.id;
+    var m = txt.match(/^(\d+)\s*·\s*(.*)$/);
+    s._num = m ? m[1] : String(i);
+    s._title = m ? m[2] : txt;
+    s._short = (short[s.id] || s._title).toUpperCase();
+    if (h && m) h.innerHTML = '<span class="sn">' + pad(s._num) + " /</span>" + h.innerHTML.replace(/^\s*\d+\s*·\s*/, "");
+    byId[s.id] = s;
+  });
+  if (toc && secs.length) {
+    var w = toc.querySelector(".wrap") || toc;
+    w.innerHTML = secs.map(function (s) {
+      return '<a href="#' + esc(s.id) + '" data-sec="' + esc(s.id) + '"><b>' + esc(s._num) + "</b>" + esc(s._short) + "</a>";
+    }).join("");
+    toc.setAttribute("aria-label", "Section tabs");
+  }
+  secs.forEach(function (s, i) {
+    var wrap = s.querySelector(".wrap") || s, prev = secs[i - 1], next = secs[i + 1];
+    var nav = document.createElement("div");
+    nav.className = "tnext";
+    nav.innerHTML = (prev ? '<a href="#' + esc(prev.id) + '">← <b>' + pad(prev._num) + "</b> " + esc(prev._short) + "</a>" : "<span></span>") +
+      (next ? '<a href="#' + esc(next.id) + '"><b>' + pad(next._num) + "</b> " + esc(next._short) + " →</a>" : "<span></span>");
+    wrap.appendChild(nav);
+  });
+
+  /* ---------- read status ---------- */
+  var RKEY = "ucie-read:" + (T.slug || "page");
+  var read = {};
+  try { (JSON.parse(store(RKEY) || "[]") || []).forEach(function (id) { read[id] = 1; }); } catch (e) { read = {}; }
+  store("ucie-total:" + (T.slug || "page"), String(secs.length));
+  function readCount() { return secs.filter(function (s) { return read[s.id]; }).length; }
+  function markRead(id) {
+    if (!byId[id] || read[id]) return;
+    read[id] = 1;
+    store(RKEY, JSON.stringify(Object.keys(read)));
+    paintTabs(); paintCtx(); paintDir();
+  }
+  function paintTabs() {
+    if (!toc) return;
+    Array.prototype.forEach.call(toc.querySelectorAll("a[data-sec]"), function (a) {
+      var id = a.getAttribute("data-sec");
+      a.classList.toggle("read", !!read[id]);
+      a.setAttribute("aria-current", cur && cur.id === id ? "true" : "false");
+    });
+  }
+  function paintDir() {
+    Array.prototype.forEach.call(document.querySelectorAll(".tdir a.di[data-slug]"), function (a) {
+      var slug = a.getAttribute("data-slug"), n = 0, tot = +(store("ucie-total:" + slug) || 0);
+      try { n = (JSON.parse(store("ucie-read:" + slug) || "[]") || []).length; } catch (e) { n = 0; }
+      var dp = a.querySelector(".dp");
+      if (dp) dp.textContent = n && tot ? Math.min(n, tot) + "/" + tot : "";
+    });
+  }
+
+  /* ---------- showing a tab ---------- */
+  var cur = null, readTimer = null, tabbed = true, listeners = [];
+  var introSec = byId.why || secs.filter(function (s) { return s.id !== "blockmap"; })[0] || secs[0];
+  body.classList.add("tabbed");
+  function show(id, scrollEl) {
+    var s = byId[id] || secs[0];
+    if (!s) return;
+    cur = s;
+    secs.forEach(function (x) { x.classList.toggle("on", x === s); });
+    body.classList.toggle("intro", s === introSec);
+    paintTabs(); paintCtx();
+    var a = toc && toc.querySelector('a[data-sec="' + s.id + '"]');
+    if (a && a.scrollIntoView && tabbed) { try { a.scrollIntoView({ block: "nearest", inline: "nearest" }); } catch (e) { /* old browsers */ } }
+    clearTimeout(readTimer);
+    readTimer = setTimeout(function () { markRead(s.id); }, 2500);
+    listeners.forEach(function (fn) { fn(s.id); });
+    if (tabbed) {
+      if (scrollEl && scrollEl !== s) scrollEl.scrollIntoView({ block: "start" });
+      else toTop();
+    } else if (scrollEl) scrollEl.scrollIntoView({ block: "start" });
+  }
+  function route(hash) {
+    var id = decodeURIComponent((hash || "").replace(/^#/, ""));
+    var el = id ? $(id) : null;
+    var sec = el && el.closest ? el.closest("main > section") : null;
+    if (sec && byId[sec.id]) show(sec.id, el === sec && !tabbed ? sec : (el !== sec ? el : null));
+    else if (!cur) show(secs[0] && secs[0].id);
+  }
+  window.addEventListener("hashchange", function () { route(location.hash); });
+  window.addEventListener("popstate", function () { route(location.hash); });
+  /* in-page links switch tabs without the browser's own jump */
+  document.addEventListener("click", function (ev) {
+    var a = ev.target.closest ? ev.target.closest('a[href^="#"]') : null;
+    if (!a || ev.ctrlKey || ev.metaKey || ev.shiftKey) return;
+    var href = a.getAttribute("href"), el = href.length > 1 ? $(decodeURIComponent(href.slice(1))) : null;
+    if (!el || !el.closest || !el.closest("main > section")) return;
+    ev.preventDefault();
+    if (location.hash !== href) { try { history.pushState(null, "", href); } catch (e) { location.hash = href; return; } }
+    route(href);
+  });
+
+  var allBtn = $("readall");
+  function setTabbed(on) {
+    tabbed = on;
+    body.classList.toggle("tabbed", on);
+    if (allBtn) { allBtn.setAttribute("aria-pressed", on ? "false" : "true"); allBtn.textContent = on ? "READ ALL" : "TABS"; }
+    listeners.forEach(function (fn) { fn(cur && cur.id); });
+    if (!on && cur) cur.scrollIntoView({ block: "start" });
+    if (on && cur) show(cur.id);
+  }
+  if (allBtn) allBtn.addEventListener("click", function () { setTabbed(!tabbed); });
+  if (window.IntersectionObserver && secs.length) {
+    var seen = {};
+    var io = new IntersectionObserver(function (es) {
+      if (tabbed) return;
+      es.forEach(function (e) {
+        var id = e.target.id;
+        if (e.isIntersecting) {
+          cur = byId[id]; paintTabs(); paintCtx();
+          seen[id] = setTimeout(function () { markRead(id); }, 2500);
+        } else { clearTimeout(seen[id]); }
+      });
+    }, { rootMargin: "-30% 0px -60% 0px" });
+    secs.forEach(function (s) { io.observe(s); });
+  }
+
+  /* ---------- context / interpretation panel ---------- */
+  var kvTab = $("kv-tab"), kvStat = $("kv-status"), kvProg = $("kv-prog");
+  function paintCtx() {
+    if (kvTab && cur) kvTab.textContent = pad(cur._num) + " · " + cur._short;
+    if (kvStat && cur) { var r = !!read[cur.id]; kvStat.textContent = r ? "READ" : "NOT READ"; kvStat.className = r ? "ok" : "no"; }
+    if (kvProg) kvProg.textContent = readCount() + " / " + secs.length + " TABS";
+  }
+  var csel = $("csel"), tctx = document.querySelector(".tctx"), tctxIn = document.querySelector(".tctx-in");
+  function openCtx(on) { body.classList.toggle("ctx-open", on); }
+  var ctxBtn = $("ctx-open"), ctxClose = $("ctx-close");
+  if (ctxBtn) ctxBtn.addEventListener("click", function () { openCtx(!body.classList.contains("ctx-open")); });
+  if (ctxClose) ctxClose.addEventListener("click", function () { openCtx(false); });
+  var KIND = { spec: "Spec", derived: "Derived", illus: "Illustrative", bg: "Background" };
+  var picked = null;
+  function unpick() { if (picked) { picked.classList.remove("picked"); picked = null; } }
+  function clearSel() { unpick(); if (csel) { csel.hidden = true; csel.innerHTML = ""; } }
+  function select(o) {
+    if (!csel) return;
+    var h = '<div class="acts" style="justify-content:space-between"><span class="ty t-' + esc(o.type) + '">' + esc(o.typeName || o.type) + '</span><button type="button" class="tbtn" data-x="close" aria-label="Clear selection" style="padding:1px 8px">×</button></div>';
+    h += '<p class="st">' + esc(o.title) + "</p>";
+    if (o.sub) h += '<p style="color:var(--muted);font-size:12.5px;margin:-4px 0 8px">' + esc(o.sub) + "</p>";
+    if (o.what) h += "<p>" + esc(o.what) + "</p>";
+    if (o.html) h += o.html;
+    if (o.why) h += '<p class="sl">Why</p><p>' + esc(o.why) + "</p>";
+    if (o.facts && o.facts.length) h += '<p class="sl">Key facts</p><ul>' + o.facts.map(function (f) { return "<li>" + esc(f) + "</li>"; }).join("") + "</ul>";
+    if (o.ref) h += '<p class="src"><span class="kind ' + esc(o.tag || "spec") + '">' + esc(KIND[o.tag || "spec"]) + '</span><span class="ref">' + esc(o.ref) + "</span></p>";
+    if (o.rel && o.rel.length) h += '<p class="sl">Connected</p><div class="rel">' + o.rel.map(function (r, i) { return '<button type="button" data-rel="' + i + '">' + esc(r.label) + "</button>"; }).join("") + "</div>";
+    var acts = "";
+    if (o.go && byId[o.go]) acts += '<a class="go" href="#' + esc(o.go) + '">Open tab ' + pad(byId[o.go]._num) + " · " + esc(byId[o.go]._short) + " →</a>";
+    if (o.href) acts += '<a class="go" href="' + esc(o.href) + '">Open guide →</a>';
+    if (acts) h += '<div class="acts">' + acts + "</div>";
+    csel.innerHTML = h;
+    csel.hidden = false;
+    csel._rel = o.rel || [];
+    if (tctxIn) tctxIn.scrollTop = 0;
+    openCtx(true);
+  }
+  if (csel) csel.addEventListener("click", function (ev) {
+    var b = ev.target.closest("button");
+    if (!b) return;
+    if (b.getAttribute("data-x") === "close") { clearSel(); if (topoApi) topoApi.clear(true); return; }
+    var i = b.getAttribute("data-rel");
+    if (i != null && csel._rel[+i]) csel._rel[+i].run();
+  });
+  document.addEventListener("keydown", function (ev) {
+    if (ev.key === "Escape" && csel && !csel.hidden && !(ev.target && /INPUT|TEXTAREA|SELECT/.test(ev.target.tagName))) { clearSel(); if (topoApi) topoApi.clear(true); openCtx(false); }
+  });
+
+  /* rule cards and signal rows are inspectable too */
+  if (main) main.addEventListener("click", function (ev) {
+    if (ev.target.closest("a, button, summary, input, select, label")) return;
+    var card = ev.target.closest(".wcard");
+    if (card) {
+      unpick(); picked = card; card.classList.add("picked");
+      var meta = card.querySelector(".meta"), rule = card.querySelector(".rule"), why = card.querySelector(".part p");
+      var checks = card.querySelector(".checks ul");
+      select({
+        type: "rule", typeName: "Rule card", title: (card.querySelector("h3") || {}).textContent || "Rule",
+        sub: meta ? meta.textContent.replace(/\s+/g, " ").trim() : "",
+        what: rule ? rule.textContent.trim() : "", why: why && why !== rule ? why.textContent.trim() : "",
+        html: checks ? '<p class="sl">Check it in the spec</p><ul class="ck">' + checks.innerHTML + "</ul>" : ""
+      });
+      return;
+    }
+    var tr = ev.target.closest("#sigbody tr");
+    if (tr) {
+      unpick(); picked = tr; tr.classList.add("picked");
+      var th = Array.prototype.map.call(tr.closest("table").querySelectorAll("thead th"), function (x) { return x.textContent.trim(); });
+      var td = Array.prototype.map.call(tr.children, function (x) { return x.textContent.replace(/\s+/g, " ").trim(); });
+      select({
+        type: "sig", typeName: "Signal", title: td[0],
+        html: '<dl class="kv" style="margin-top:4px">' + td.slice(1).map(function (v, i) { return "<dt>" + esc(th[i + 1] || "") + '</dt><dd style="text-transform:none;color:var(--ink);text-align:left">' + esc(v) + "</dd>"; }).join("") + "</dl>"
+      });
+    }
+  });
+
+  /* ---------- block map ---------- */
+  var topoApi = null, topoHost = $("tmap");
+  if (topoHost && window.TOPO && window.UTopo) {
+    topoApi = window.UTopo.render(topoHost, window.TOPO, {
+      select: function (o) { unpick(); select(o); },
+      clear: function () { clearSel(); }
+    });
+    listeners.push(function () { if (topoApi && topoHost.offsetParent) topoApi.refit(); });
+  }
+
+  /* ---------- function bar ---------- */
+  var form = $("fn"), inp = $("fn-in"), msg = $("fn-msg"), help = $("help");
+  var routes = {};
+  (T.guides || []).forEach(function (g) {
+    routes[g.code] = g.href;
+    (g.aliases || []).forEach(function (a) { routes[a.toUpperCase()] = g.href; });
+  });
+  if (T.hub) { routes.HUB = T.hub; routes.HOME = T.hub; routes.GUIDES = T.hub; }
+  var ALIAS = { MAP: "blockmap", TOPO: "blockmap", TOPOLOGY: "blockmap", BLOCK: "blockmap", WHY: "why", LIVE: "live", WAVE: "live", WAVES: "live", SCENARIOS: "live", QUIZ: "quiz", TEST: "quiz", REFS: "refs", REF: "refs", INDEX: "refs", RULES: "rationale", RULE: "rationale", VERIFY: "verify", NOTES: "notes", TOPICS: "topics", PATHS: "paths" };
+  var mt;
+  function say(text, good) {
+    if (!msg) return;
+    msg.textContent = text; msg.className = "fn-msg" + (good ? " good" : "");
+    clearTimeout(mt); mt = setTimeout(function () { msg.textContent = ""; }, 4000);
+  }
+  function go(id) {
+    var h = "#" + id;
+    if (location.hash !== h) { try { history.pushState(null, "", h); } catch (e) { location.hash = h; return; } }
+    route(h);
+  }
+  function step(d) {
+    var i = secs.indexOf(cur), n = secs[i + d];
+    if (n) go(n.id); else say(d > 0 ? "LAST TAB" : "FIRST TAB");
+  }
+  function run(raw) {
+    var c = String(raw || "").trim().toUpperCase().replace(/\s+/g, " ").replace(/\s*<?GO>?$/, "");
+    if (!c) return;
+    if (c === "HELP" || c === "?") { if (help) { help.hidden = !help.hidden; } return; }
+    if (c === "LIGHT" || c === "DARK" || c === "DESK") { setDesk(c === "DESK" ? root.getAttribute("data-desk") !== "light" : c === "LIGHT", true); say(root.getAttribute("data-desk") === "light" ? "LIGHT DESK" : "DARK DESK", true); return; }
+    if (c === "ALL" || c === "READ ALL") { setTabbed(false); say("READ ALL", true); return; }
+    if (c === "TABS") { setTabbed(true); say("TABS", true); return; }
+    if (c === "NEXT" || c === "N" || c === "]") { step(1); return; }
+    if (c === "PREV" || c === "P" || c === "[") { step(-1); return; }
+    if (c === "TOP") { toTop(); return; }
+    if (c === "RESET READ") { store(RKEY, "[]"); read = {}; paintTabs(); paintCtx(); paintDir(); say("READ STATUS CLEARED", true); return; }
+    if (c === T.code) { if (secs[0]) go(secs[0].id); say(c + " · THIS PAGE", true); return; }
+    if (routes[c]) { say("LOADING " + c, true); window.location.href = routes[c]; return; }
+    var hit = null, num = c.replace(/^S/, "");
+    if (/^\d+$/.test(num)) secs.forEach(function (s) { if (+s._num === +num) hit = s.id; });
+    if (!hit && ALIAS[c] && byId[ALIAS[c]]) hit = ALIAS[c];
+    if (!hit) secs.forEach(function (s) { if (!hit && (s.id.toUpperCase() === c || s._short.indexOf(c) === 0)) hit = s.id; });
+    if (!hit && c.length > 2) secs.forEach(function (s) { if (!hit && (s._short.indexOf(c) >= 0 || s._title.toUpperCase().indexOf(c) >= 0)) hit = s.id; });
+    if (hit) { go(hit); say("→ " + byId[hit]._short, true); return; }
+    say("UNKNOWN FUNCTION: " + c + " · TYPE HELP");
+  }
+  if (form && inp) {
+    form.addEventListener("submit", function (e) { e.preventDefault(); run(inp.value); inp.value = ""; });
+    inp.addEventListener("keydown", function (e) { if (e.key === "Escape") { inp.value = ""; inp.blur(); if (help) help.hidden = true; } });
+  }
+  if (help) help.addEventListener("click", function (e) { var b = e.target.closest("[data-run]"); if (b) { run(b.getAttribute("data-run")); help.hidden = true; } });
+  document.addEventListener("keydown", function (e) {
+    var t = e.target, tag = t && t.tagName;
+    if (tag === "INPUT" || tag === "TEXTAREA" || tag === "SELECT" || (t && t.isContentEditable) || e.ctrlKey || e.metaKey || e.altKey) return;
+    if (e.key === "/" && inp) { e.preventDefault(); inp.focus(); }
+    else if (e.key === "]") step(1);
+    else if (e.key === "[") step(-1);
+  });
+
+  /* ---------- start ---------- */
+  measure();
+  var rz;
+  window.addEventListener("resize", function () { clearTimeout(rz); rz = setTimeout(measure, 120); });
+  paintDir();
+  route(location.hash);
+  if (!cur && secs[0]) show(secs[0].id);
+  window.UTerm = { show: show, select: select, clear: clearSel, run: run };
 })();
 
 </script>
