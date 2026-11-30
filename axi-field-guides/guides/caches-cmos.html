@@ -3,57 +3,60 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="dark light">
 <title>AXI Caches &amp; CMOs Field Guide</title>
+<script>try { if (localStorage.getItem("axi-desk") === "light") document.documentElement.setAttribute("data-desk", "light"); } catch (e) {}</script>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&family=IBM+Plex+Sans+Condensed:wght@500;600&family=IBM+Plex+Sans:ital,wght@0,400;0,500;0,600;1,400&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:ital,wght@0,400;0,500;0,600;0,700;1,400&family=IBM+Plex+Sans+Condensed:wght@400;500;600&display=swap" rel="stylesheet">
 <style>
-/* AXI field guides. Color encodes who drives a signal: amber = Manager (class lp), teal = Subordinate (class pl),
-   violet = credits, interface-level signals and annotations (class sb). */
+/* AXI field guides, terminal desk.
+   VOICE    a reference desk for verification engineers: dense, exact, every fact cited.
+   IDEA     a market-data terminal: function bar, status line, directory, context panel.
+   COLOUR   black desk, amber for commands and the Manager, cyan for the Subordinate, violet for
+            credits and properties, green for status. LIGHT DESK swaps to paper with the same roles.
+   TYPE     IBM Plex Mono throughout; diagrams in Plex Sans Condensed so labels keep their fit.
+   LAYOUT   directory | reading pane | context, collapsing to one column under 900px. */
 :root {
-  --bg: #f4f6f8;
-  --surface: #ffffff;
-  --ink: #18212b;
-  --muted: #5a6676;
-  --line: #d8dee6;
-  --pl: #0d6f8f;
-  --lp: #a85a07;
-  --sb: #6a4cc0;
-  --hl: rgba(13, 111, 143, 0.10);
-  --code: #eef1f5;
-  --bad: #b3261e;
-  --font-display: "IBM Plex Sans Condensed", "Arial Narrow", system-ui, sans-serif;
-  --font-body: "IBM Plex Sans", system-ui, -apple-system, "Segoe UI", sans-serif;
-  --font-mono: "IBM Plex Mono", ui-monospace, "SFMono-Regular", Menlo, monospace;
-  color-scheme: light;
-}
-@media (prefers-color-scheme: dark) {
-  :root:not([data-theme="light"]) {
-    --bg: #0e1319;
-    --surface: #151c24;
-    --ink: #e5eaf0;
-    --muted: #93a0af;
-    --line: #2a3541;
-    --pl: #52b9d8;
-    --lp: #efa452;
-    --sb: #a891f2;
-    --hl: rgba(82, 185, 216, 0.14);
-    --code: #1c2530; --bad: #ff8a80;
-    color-scheme: dark;
-  }
-}
-:root[data-theme="dark"] {
-  --bg: #0e1319;
-  --surface: #151c24;
-  --ink: #e5eaf0;
-  --muted: #93a0af;
-  --line: #2a3541;
-  --pl: #52b9d8;
-  --lp: #efa452;
-  --sb: #a891f2;
-  --hl: rgba(82, 185, 216, 0.14);
-  --code: #1c2530; --bad: #ff8a80;
+  --bg: #090a0b;
+  --surface: #101215;
+  --code: #171a1e;
+  --ink: #d9dde2;
+  --muted: #8d959f;
+  --line: #262b31;
+  --line2: #363c44;
+  --acc: #ffa52c;
+  --acc-dim: #c9822a;
+  --lp: #ffa52c;
+  --pl: #4cc8e8;
+  --sb: #b6a2ff;
+  --ok: #3fdc8c;
+  --bad: #ff6a5f;
+  --hl: rgba(76, 200, 232, 0.13);
+  --toc-h: 44px;
+  --font-display: "IBM Plex Mono", ui-monospace, "SFMono-Regular", Menlo, Consolas, monospace;
+  --font-body: "IBM Plex Mono", ui-monospace, "SFMono-Regular", Menlo, Consolas, monospace;
+  --font-mono: "IBM Plex Mono", ui-monospace, "SFMono-Regular", Menlo, Consolas, monospace;
+  --font-fig: "IBM Plex Sans Condensed", "Arial Narrow", system-ui, sans-serif;
   color-scheme: dark;
+}
+:root[data-desk="light"] {
+  --bg: #f1eee5;
+  --surface: #fbf9f3;
+  --code: #e8e3d5;
+  --ink: #1c1b18;
+  --muted: #625c51;
+  --line: #dad3c2;
+  --line2: #c5bca7;
+  --acc: #a35200;
+  --acc-dim: #8a4a0c;
+  --lp: #a35200;
+  --pl: #07688a;
+  --sb: #6446bd;
+  --ok: #1a7a3c;
+  --bad: #b3261e;
+  --hl: rgba(7, 104, 138, 0.10);
+  color-scheme: light;
 }
 
 * { box-sizing: border-box; }
@@ -64,8 +67,9 @@ body {
   background: var(--bg);
   color: var(--ink);
   font-family: var(--font-body);
-  font-size: 16px;
-  line-height: 1.6;
+  font-size: 14px;
+  line-height: 1.65;
+  overflow-x: clip;
 }
 a { color: var(--pl); }
 a:focus-visible, button:focus-visible { outline: 2px solid var(--pl); outline-offset: 2px; }
@@ -332,13 +336,192 @@ nav.toc a[aria-current] { background: var(--hl); color: var(--ink); font-weight:
   .pager a.nx { grid-column: 1; text-align: left; }
   .bitfield { grid-auto-columns: minmax(22px, 1fr); overflow-x: auto; }
 }
+
+/* ================= terminal desk ================= */
+html { scroll-padding-top: calc(var(--toc-h) + 8px); }
+::selection { background: var(--acc); color: var(--bg); }
+.dock { background: var(--surface); border-bottom: 1px solid var(--line); }
+.cmdbar { display: flex; align-items: center; flex-wrap: wrap; gap: 10px 16px; padding: 10px clamp(12px, 2vw, 24px); }
+.brand { color: var(--acc); text-decoration: none; font-weight: 700; font-size: 21px; letter-spacing: 0.05em; white-space: nowrap; }
+.brand span { font-weight: 500; font-size: 13px; letter-spacing: 0.08em; color: var(--acc-dim); }
+.fn { flex: 1 1 360px; display: flex; min-width: 0; border: 1px solid var(--line2); background: var(--bg); }
+.fn:focus-within { border-color: var(--acc); }
+.fn label { display: flex; align-items: center; padding: 0 10px; color: var(--acc); font-size: 13px; white-space: nowrap; border-right: 1px solid var(--line); }
+.fn input { flex: 1; min-width: 0; border: 0; background: transparent; color: var(--ink); font: 500 16px/1 var(--font-mono); padding: 9px 10px; text-transform: uppercase; outline: none; }
+.fn input::placeholder { color: var(--muted); font-size: 13px; letter-spacing: 0.03em; }
+.fn button, .kb { font: 600 13px/1 var(--font-mono); letter-spacing: 0.06em; color: var(--acc); background: var(--surface); border: 1px solid var(--line2); padding: 0 16px; min-height: 38px; cursor: pointer; }
+.fn button { border-width: 0 0 0 1px; }
+.fn button:hover, .kb:hover { background: var(--code); }
+.kb[aria-pressed="true"] { background: var(--acc); border-color: var(--acc); color: var(--bg); }
+.status { display: flex; gap: 6px 22px; padding: 0 clamp(12px, 2vw, 24px) 9px; font-size: 12px; letter-spacing: 0.03em; color: var(--acc); white-space: nowrap; overflow-x: auto; scrollbar-width: none; }
+.status::-webkit-scrollbar { display: none; }
+.status b { font-weight: 500; color: var(--acc-dim); margin-right: 4px; }
+.status .ok { color: var(--ok); }
+.status .msg { color: var(--bad); }
+.status .msg.good { color: var(--ok); }
+.status .msg:empty { display: none; }
+.help { background: var(--surface); border-bottom: 1px solid var(--line); padding-bottom: 12px; }
+.help[hidden] { display: none; }
+.help p { margin: 10px clamp(12px, 2vw, 24px); font-size: 13px; }
+.help table { width: auto; margin: 0 clamp(12px, 2vw, 24px); font-size: 13px; border: 1px solid var(--line); }
+.help td { padding: 6px 12px; }
+.help td b { color: var(--acc); font-weight: 600; }
+.ph { font-size: 12px; letter-spacing: 0.1em; text-transform: uppercase; color: var(--acc); padding: 14px 16px 10px; border-bottom: 1px solid var(--line); }
+
+nav.toc { background: var(--bg); border-bottom: 1px solid var(--line); z-index: 8; }
+nav.toc .wrap { max-width: none; margin: 0; gap: 0; padding: 0 clamp(4px, 1.4vw, 16px); scrollbar-width: none; }
+nav.toc .wrap::-webkit-scrollbar { display: none; }
+nav.toc a { font-size: 12.5px; letter-spacing: 0.04em; text-transform: uppercase; color: var(--muted); padding: 12px 11px 10px; border-radius: 0; border-bottom: 2px solid transparent; }
+nav.toc a b { color: var(--acc); font-weight: 600; margin-right: 3px; }
+nav.toc a:hover { background: transparent; color: var(--ink); }
+nav.toc a[aria-current] { background: transparent; color: var(--acc); font-weight: 500; border-bottom-color: var(--acc); }
+
+.desk { display: grid; grid-template-columns: minmax(0, 1fr); align-items: start; }
+.pane { min-width: 0; }
+.fdir, .ctx { background: var(--surface); }
+.fdir ol { list-style: none; margin: 0; padding: 0; }
+.fdir li > a, .fdir li > .soon { display: grid; grid-template-columns: 24px minmax(0, 1fr); column-gap: 8px; padding: 9px 14px 9px 13px; border-left: 3px solid transparent; border-bottom: 1px solid var(--line); color: var(--ink); text-decoration: none; }
+.fdir i { font-style: normal; font-size: 12px; color: var(--muted); grid-row: span 2; padding-top: 1px; }
+.fdir b { font-size: 13.5px; font-weight: 600; letter-spacing: 0.05em; }
+.fdir li > a > span, .fdir li > .soon > span { font-size: 11.5px; line-height: 1.35; color: var(--muted); }
+.fdir li > a:hover { background: var(--hl); }
+.fdir li > a.here { border-left-color: var(--acc); background: color-mix(in srgb, var(--acc) 9%, transparent); }
+.fdir li > a.here b { color: var(--acc); }
+.fdir .soon { opacity: 0.42; cursor: default; }
+.fdir .soon em { display: none; }
+.ctx { display: none; }
+.kv { display: grid; grid-template-columns: auto minmax(0, 1fr); margin: 0; }
+.kv dt, .kv dd { margin: 0; padding: 8px 16px; border-bottom: 1px solid var(--line); font-size: 12px; }
+.kv dt { color: var(--muted); letter-spacing: 0.06em; text-transform: uppercase; padding-right: 4px; white-space: nowrap; }
+.kv dd { color: var(--acc); text-align: right; padding-left: 4px; overflow-wrap: anywhere; text-transform: uppercase; }
+.kv dd.live { color: var(--ok); }
+.key, .tags { list-style: none; margin: 0; padding: 10px 16px 16px; display: grid; gap: 8px; font-size: 12px; color: var(--muted); }
+.key i { display: inline-block; width: 20px; height: 3px; margin-right: 10px; vertical-align: middle; }
+.tags li { display: grid; grid-template-columns: 104px minmax(0, 1fr); align-items: center; }
+.tags .kind { justify-self: start; }
+
+@media (min-width: 900px) {
+  .desk { grid-template-columns: 224px minmax(0, 1fr); }
+  .fdir, .ctx { position: sticky; top: var(--toc-h); max-height: calc(100vh - var(--toc-h)); overflow-y: auto; scrollbar-width: thin; }
+  .fdir { border-right: 1px solid var(--line); min-height: calc(100vh - var(--toc-h)); }
+}
+@media (min-width: 1280px) {
+  .desk { grid-template-columns: 232px minmax(0, 1fr) 284px; }
+  .ctx { display: block; border-left: 1px solid var(--line); min-height: calc(100vh - var(--toc-h)); }
+  .hero .legend { display: none; }
+}
+@media (max-width: 899.98px) {
+  .fdir { border-bottom: 1px solid var(--line); }
+  .fdir .ph { display: none; }
+  .fdir ol { display: flex; overflow-x: auto; scrollbar-width: none; }
+  .fdir ol::-webkit-scrollbar { display: none; }
+  .fdir li { flex: none; }
+  .fdir li > a, .fdir li > .soon { display: flex; align-items: baseline; gap: 6px; padding: 9px 13px 8px; border-left: 0; border-bottom: 2px solid transparent; border-right: 1px solid var(--line); }
+  .fdir li > a > span, .fdir li > .soon > span { display: none; }
+  .fdir li > a.here { border-bottom-color: var(--acc); }
+  .fdir i { font-size: 11px; }
+}
+@media (max-width: 600px) {
+  .brand { order: 1; font-size: 18px; }
+  .brand span { display: none; }
+  .kb { order: 2; margin-left: auto; }
+  .fn { order: 3; flex-basis: 100%; }
+  .fn label { font-size: 12px; padding: 0 8px; }
+}
+
+/* reading pane */
+.pane .wrap { max-width: 1040px; margin: 0; padding: 0 clamp(16px, 2.6vw, 34px); }
+header.top { background: transparent; border-bottom: 1px solid var(--line); }
+.hero { padding: 26px 0 22px; gap: 10px; }
+.eyebrow { color: var(--acc-dim); font-size: 12px; letter-spacing: 0.1em; }
+h1 { color: var(--acc); font-size: clamp(23px, 2.5vw, 31px); font-weight: 700; line-height: 1.15; letter-spacing: -0.01em; }
+h2 { color: var(--acc); font-size: clamp(18px, 1.8vw, 22px); font-weight: 600; line-height: 1.3; }
+h2 .sn { color: var(--acc-dim); font-weight: 500; margin-right: 2px; }
+h3 { font-size: 15px; font-weight: 600; line-height: 1.35; }
+.lede { font-size: 14.5px; max-width: 82ch; }
+p { max-width: 80ch; }
+.sub { font-size: 13.5px; max-width: 82ch; }
+section { padding: 30px 0 10px; border-bottom: 1px solid var(--line); }
+section > .wrap > h2 { margin-bottom: 12px; }
+.tagline, .card .k { color: var(--acc-dim); font-size: 11.5px; letter-spacing: 0.06em; text-transform: uppercase; }
+.card, figure, .tbl-wrap, .viewer, .wcard, #quiz details, .callout, .flow, .stage div, .bitfield, .pager a, pre { border-radius: 2px; border-color: var(--line2); }
+.tool, .calc { border-radius: 2px !important; border-color: var(--line2) !important; }
+.wcard .rule, .wcard .ex, code, .kbd, .kind, .ver, .pill, #quiz .lvl { border-radius: 2px; }
+.card h3, .wcard h3 { color: var(--ink); }
+.card:hover, .wcard:hover { border-color: color-mix(in srgb, var(--acc) 45%, var(--line2)); }
+.wcard .meta { color: var(--acc-dim); }
+figure svg text { font-family: var(--font-fig); }
+th { background: var(--code); color: var(--acc-dim); font-size: 11.5px; letter-spacing: 0.06em; }
+tbody tr:hover td { background: color-mix(in srgb, var(--ink) 4%, transparent); }
+td.sig { color: var(--ink); }
+td.mono { white-space: nowrap; }
+.chip { font: 500 12px var(--font-mono); letter-spacing: 0.04em; text-transform: uppercase; border-radius: 2px; border-color: var(--line2); padding: 6px 11px; }
+.chip:hover { border-color: var(--acc-dim); }
+.chip[aria-pressed="true"] { background: transparent; color: var(--acc); border-color: var(--acc); }
+.tabs { gap: 0; padding: 0 6px; background: var(--surface); }
+.tab { font: 500 12.5px var(--font-mono); letter-spacing: 0.04em; text-transform: uppercase; border: 0; border-bottom: 2px solid transparent; border-radius: 0; padding: 11px 12px 9px; }
+.tab:hover { color: var(--ink); }
+.tab[aria-selected="true"] { background: transparent; color: var(--acc); border-color: var(--acc); font-weight: 500; }
+.vhead h3 { color: var(--acc); }
+.btn { font: 500 12.5px var(--font-mono); letter-spacing: 0.05em; text-transform: uppercase; border-radius: 2px; border-color: var(--line2); }
+.btn:hover:not(:disabled) { border-color: var(--acc-dim); }
+.btn.primary { background: var(--acc); border-color: var(--acc); color: var(--bg); font-weight: 600; }
+.dot { border-radius: 2px; border-color: var(--line2); }
+.dot[aria-current="step"] { background: var(--acc); border-color: var(--acc); color: var(--bg); }
+.stepbody h3 { color: var(--acc); }
+.flow .n { background: var(--acc); color: var(--bg); border-radius: 2px; }
+#quiz summary::before { color: var(--acc); }
+#quiz details[open] { border-color: var(--acc-dim); }
+.pager a strong { font-family: var(--font-mono); font-size: 15px; color: var(--acc); }
+.pager a:hover { border-color: var(--acc); }
+.src .sl { font-family: var(--font-mono); color: var(--acc-dim); }
+footer { font-size: 12px; padding: 28px 0 48px; }
+input, select, textarea, button { font-family: var(--font-mono); }
+:focus-visible { outline: 2px solid var(--acc); outline-offset: 2px; }
+@media (max-width: 480px) {
+  h2 { font-size: 18px; }
+  .hero { padding: 18px 0 16px; }
+}
+@media (prefers-reduced-motion: reduce) { * { transition: none !important; } }
 </style>
 
 </head>
-<body>
+<body class="term">
+<a id="top"></a>
+<div class="dock">
+  <div class="cmdbar">
+    <a class="brand" href="../index.html">AXI <span>// PROTOCOL TERMINAL</span></a>
+    <form class="fn" id="fn" autocomplete="off" role="search">
+      <label for="fn-in">FUNCTION &gt;</label>
+      <input id="fn-in" list="fn-list" spellcheck="false" placeholder="CHAN · BURST · ATTR · ORDER · RESP · CACHE · HELP" aria-describedby="fn-msg">
+      <datalist id="fn-list"><option value="HUB">All guides</option><option value="CHAN">Channels &amp; Handshake</option><option value="BURST">Bursts &amp; Addressing</option><option value="ATTR">Request Attributes</option><option value="ORDER">IDs &amp; Ordering</option><option value="RESP">Responses, Exclusives &amp; Atomics</option><option value="CACHE">Caches &amp; CMOs</option><option value="QUAL">Qualifiers, Debug &amp; User</option><option value="DVM">Untranslated &amp; DVM</option><option value="HELP">Commands</option><option value="LIGHT">Light desk</option></datalist>
+      <button type="submit">GO</button>
+    </form>
+    <button class="kb" id="desk" type="button" aria-pressed="false">LIGHT DESK</button>
+  </div>
+  <div class="status" id="status"><span><b>SPEC</b> IHI 0022 L · 27 AUG 2025</span><span><b>CH</b> A8–A9</span><span><b>COMPARE</b> H.c · AXI3/AXI4</span><span><b>GUIDE</b> 06 / 12</span><span class="ok">REFERENCE MODE / STUDY NOTES · VERIFY AT CITED PAGE</span><span class="msg" id="fn-msg" role="status" aria-live="polite"></span></div>
+</div>
+<div class="help" id="help" hidden>
+  <div class="ph">HELP / FUNCTIONS</div>
+  <p>Type a code and press <b>GO</b> or Enter. Press <span class="kbd">/</span> to jump to the function bar.</p>
+  <table class="nostack"><tbody>
+    <tr><td><b>CHAN</b> … <b>DVM</b></td><td>open a guide (codes in the directory)</td></tr>
+    <tr><td><b>HUB</b></td><td>all guides, request map, spec notes</td></tr>
+    <tr><td><b>4</b> or <b>SIGNALS</b></td><td>jump to a section of this page</td></tr>
+    <tr><td><b>LIVE</b> · <b>QUIZ</b> · <b>REFS</b></td><td>waveforms, questions, spec index</td></tr>
+    <tr><td><b>LIGHT</b> / <b>DARK</b></td><td>switch desk colours</td></tr>
+  </tbody></table>
+</div>
+<script>window.AXI_TERM = {"routes": {"HUB": "../index.html", "CHAN": "channels-handshake.html", "BURST": "bursts-addressing.html", "ATTR": "request-attributes.html", "ORDER": "ids-ordering.html", "RESP": "responses-exclusives-atomics.html", "CACHE": "caches-cmos.html", "QUAL": "qualifiers-debug-user.html", "DVM": "untranslated-dvm.html"}, "here": "cache", "mn": "CACHE", "ch": "A8\u2013A9", "published": 8, "total": 12};</script>
+<nav class="toc" aria-label="Sections"><div class="wrap">
+  <a href="#why"><b>1</b> Why</a><a href="#where"><b>2</b> Where caches sit</a><a href="#dom"><b>3</b> Domains</a><a href="#signals"><b>4</b> Signals</a><a href="#lines"><b>5</b> Cache lines &amp; Shareable lines</a><a href="#hints"><b>6</b> Hints</a><a href="#cmo"><b>7</b> CMOs</a><a href="#rationale"><b>8</b> Why each rule</a><a href="#live"><b>9</b> Live scenarios</a><a href="#silicon"><b>10</b> Real silicon</a><a href="#changes"><b>11</b> AXI4/ACE → Issue L</a><a href="#verify"><b>12</b> Verification</a><a href="#quiz"><b>13</b> Test yourself</a><a href="#refs"><b>14</b> Spec index</a>
+</div></nav>
+<div class="desk">
+<aside class="fdir" aria-label="Guide directory"><div class="ph">FUNCTION DIRECTORY</div><ol><li><a href="../index.html"><i>00</i><b>HUB</b><span>All guides</span></a></li><li><a href="channels-handshake.html"><i>01</i><b>CHAN</b><span>Channels &amp; Handshake</span></a></li><li><a href="bursts-addressing.html"><i>02</i><b>BURST</b><span>Bursts &amp; Addressing</span></a></li><li><a href="request-attributes.html"><i>03</i><b>ATTR</b><span>Request Attributes</span></a></li><li><a href="ids-ordering.html"><i>04</i><b>ORDER</b><span>IDs &amp; Ordering</span></a></li><li><a href="responses-exclusives-atomics.html"><i>05</i><b>RESP</b><span>Responses, Exclusives &amp; Atomics</span></a></li><li><a class="here" aria-current="page" href="#top"><i>06</i><b>CACHE</b><span>Caches &amp; CMOs</span></a></li><li><a href="qualifiers-debug-user.html"><i>07</i><b>QUAL</b><span>Qualifiers, Debug &amp; User</span></a></li><li><a href="untranslated-dvm.html"><i>08</i><b>DVM</b><span>Untranslated &amp; DVM</span></a></li><li><span class="soon" title="coming soon"><i>09</i><b>PWR</b><span>Power, Reset &amp; Protection</span><em>SOON</em></span></li><li><span class="soon" title="coming soon"><i>10</i><b>SIG</b><span>Signals &amp; Interface Classes</span><em>SOON</em></span></li><li><span class="soon" title="coming soon"><i>11</i><b>IC</b><span>Interconnect &amp; Bridges</span><em>SOON</em></span></li><li><span class="soon" title="coming soon"><i>12</i><b>AXIS</b><span>AXI-Stream</span><em>SOON</em></span></li></ol></aside>
+<div class="pane">
 <header class="top">
   <div class="wrap hero">
-    <div class="series" id="series"><span>AXI Field Guides (Issue L):</span><a href="../index.html"><strong>All guides</strong></a><a href="channels-handshake.html">Channels &amp; Handshake</a><a href="bursts-addressing.html">Bursts &amp; Addressing</a><a href="request-attributes.html">Request Attributes</a><a href="ids-ordering.html">IDs &amp; Ordering</a><a href="responses-exclusives-atomics.html">Responses, Exclusives &amp; Atomics</a><span class="here">Caches &amp; CMOs</span><a href="qualifiers-debug-user.html">Qualifiers, Debug &amp; User</a><a href="untranslated-dvm.html">Untranslated &amp; DVM</a><span title="coming soon" style="opacity:.55">Power, Reset &amp; Protection</span><span title="coming soon" style="opacity:.55">Signals &amp; Interface Classes</span><span title="coming soon" style="opacity:.55">Interconnect &amp; Bridges</span><span title="coming soon" style="opacity:.55">AXI-Stream</span></div>
+    
     <div class="eyebrow">AMBA AXI · ARM IHI 0022 Issue L · Chapters A8 and A9 · caches, Domains and cache maintenance</div>
     <h1>AXI Caches &amp; CMOs Field Guide</h1>
     <p class="lede">AXI doesn't snoop, but it lives in systems full of caches. This guide covers how AXI requests say which caches they must touch (Domains plus memory type), I/O coherency, caching Shareable lines in a system cache, the hint transactions (Prefetch, stash, deallocating reads, InvalidateHint), and cache maintenance operations, including write-with-CMO, persistence, PoPA and PoPS. It includes cache-lookup decoders, waveforms, verification checks, interview questions and what changed from AXI4 and ACE.</p>
@@ -351,9 +534,7 @@ nav.toc a[aria-current] { background: var(--hl); color: var(--ink); font-weight:
   </div>
 </header>
 
-<nav class="toc" aria-label="Sections"><div class="wrap">
-  <a href="#why">1 · Why</a><a href="#where">2 · Where caches sit</a><a href="#dom">3 · Domains</a><a href="#signals">4 · Signals</a><a href="#lines">5 · Cache lines &amp; Shareable lines</a><a href="#hints">6 · Hints</a><a href="#cmo">7 · CMOs</a><a href="#rationale">8 · Why each rule</a><a href="#live">9 · Live scenarios</a><a href="#silicon">10 · Real silicon</a><a href="#changes">11 · AXI4/ACE → Issue L</a><a href="#verify">12 · Verification</a><a href="#quiz">13 · Test yourself</a><a href="#refs">14 · Spec index</a>
-</div></nav>
+
 
 <style>
   .tool { background: var(--surface); border: 1px solid var(--line); border-radius: 12px; padding: 16px 18px; display: grid; gap: 12px; }
@@ -364,7 +545,7 @@ nav.toc a[aria-current] { background: var(--hl); color: var(--ink); font-weight:
 
 <main>
 <section id="why"><div class="wrap">
-  <h2>1 · Why AXI needs to talk about caches</h2>
+  <h2><span class="sn">01 /</span> Why AXI needs to talk about caches</h2>
   <div class="grid g2">
     <div class="card"><div class="tagline">Visibility</div><h3>Somebody must see the write</h3><p>Data can be cached at many points. Every request must say how far it has to go to be visible to the agents that care, without AXI itself snooping.</p><p class="src"><span class="sl">Spec</span>§A8.1, p.132 · §A8.3, p.134</p></div>
     <div class="card"><div class="tagline">Three coherency styles</div><h3>Non-cacheable, software, hardware</h3><p>AMBA supports Non-cacheable sharing, software coherency with cache maintenance, and hardware coherency with snooping (CHI). AXI supports all three through a Domain on every location.</p><p class="src"><span class="sl">Spec</span>§A8.3, p.134</p></div>
@@ -374,7 +555,7 @@ nav.toc a[aria-current] { background: var(--hl); color: var(--ink); font-weight:
 </div></section>
 
 <section id="where"><div class="wrap">
-  <h2>2 · Where the caches sit</h2>
+  <h2><span class="sn">02 /</span> Where the caches sit</h2>
   <figure>
     <svg viewBox="0 0 860 300" role="img" aria-label="Fully coherent agents connect over CHI to a coherent interconnect; an I/O coherent agent connects over AXI; a non-coherent agent with a Non-shareable cache connects over AXI to a non-coherent interconnect; both reach a system cache over AXI, then memory.">
       <g font-family="var(--font-body)" font-size="12.5">
@@ -397,7 +578,7 @@ nav.toc a[aria-current] { background: var(--hl); color: var(--ink); font-weight:
 </div></section>
 
 <section id="dom"><div class="wrap">
-  <h2>3 · Domains</h2>
+  <h2><span class="sn">03 /</span> Domains</h2>
   <div class="grid g3">
     <div class="card"><div class="tagline">System (AxDOMAIN 11)</div><p style="font-size:14.5px">Visible to every Manager that can access it, by never caching it: System requests are Non-cacheable. Required for Device. Simple, not fast.</p><p class="src"><span class="sl">Spec</span>§A8.3.1, p.134</p></div>
     <div class="card"><div class="tagline">Non-shareable (00)</div><p style="font-size:14.5px">Not required to be visible to others; no hardware coherency. Sharing needs CMOs (software coherency). Clean Non-shareable lines must not be written back on eviction, and Dirty data must not be passed to another cache on a read.</p><p class="src"><span class="sl">Spec</span>§A8.3.2, p.134</p></div>
@@ -419,13 +600,13 @@ nav.toc a[aria-current] { background: var(--hl); color: var(--ink); font-weight:
 </div></section>
 
 <section id="signals"><div class="wrap">
-  <h2>4 · Signals and properties</h2>
+  <h2><span class="sn">04 /</span> Signals and properties</h2>
   <div class="chips" role="group" aria-label="Filter signals by group" id="sigchips"></div>
   <div class="tbl-wrap"><table><thead><tr><th>Signal / property</th><th>Driver</th><th>Kind</th><th>Meaning</th><th>Live behavior</th><th>Spec</th></tr></thead><tbody id="sigbody"></tbody></table></div>
 </div></section>
 
 <section id="lines"><div class="wrap">
-  <h2>5 · Cache lines and Shareable lines</h2>
+  <h2><span class="sn">05 /</span> Cache lines and Shareable lines</h2>
   <div class="twocol">
     <div class="card"><h3>Cache line sized transactions</h3><ul class="tight" style="font-size:14.5px">
       <li>Cache_Line_Size 16 to 2048 bytes, default 64; 64 for CHI compatibility. One common size for any system that shares caches.</li>
@@ -453,7 +634,7 @@ nav.toc a[aria-current] { background: var(--hl); color: var(--ink); font-weight:
 </div></section>
 
 <section id="hints"><div class="wrap">
-  <h2>6 · Hint transactions</h2>
+  <h2><span class="sn">06 /</span> Hint transactions</h2>
   <p class="sub">All of these may be ignored or answered early without breaking correctness. That is what makes them hints.</p>
   <div class="tbl-wrap"><table>
     <thead><tr><th>Hint</th><th>Channels</th><th>Key rules</th><th>Spec</th></tr></thead>
@@ -468,7 +649,7 @@ nav.toc a[aria-current] { background: var(--hl); color: var(--ink); font-weight:
 </div></section>
 
 <section id="cmo"><div class="wrap">
-  <h2>7 · Cache maintenance operations</h2>
+  <h2><span class="sn">07 /</span> Cache maintenance operations</h2>
   <p class="sub">Unlike hints, a CMO must be actioned by every cache that holds the line in its scope.</p>
   <div class="twocol">
     <div class="tbl-wrap"><table>
@@ -499,7 +680,7 @@ nav.toc a[aria-current] { background: var(--hl); color: var(--ink); font-weight:
 </div></section>
 
 <section id="rationale"><div class="wrap">
-  <h2>8 · Why each rule exists, with real-time examples</h2>
+  <h2><span class="sn">08 /</span> Why each rule exists, with real-time examples</h2>
   <div class="chips" role="group" aria-label="Filter rules by area" id="whychips"></div>
   <div class="whys">
     <article class="wcard" data-g="dom"><div class="meta"><span>Domains</span><span>§A8.3.2 p.134</span></div><h3>Never write back a Clean Non-shareable line</h3><p class="rule">Evicting Clean Non-shareable data with a write-back is not permitted; Dirty data isn't passed between caches on a Non-shareable read.</p>
@@ -559,7 +740,7 @@ nav.toc a[aria-current] { background: var(--hl); color: var(--ink); font-weight:
 </div></section>
 
 <section id="live"><div class="wrap">
-  <h2>9 · Live scenarios</h2>
+  <h2><span class="sn">09 /</span> Live scenarios</h2>
   <div class="viewer">
     <div class="tabs" role="tablist" id="tabs" aria-label="Scenarios"></div>
     <div class="vhead"><h3 id="sc-title"></h3><p id="sc-desc"></p><p class="src" id="sc-src"></p></div>
@@ -571,7 +752,7 @@ nav.toc a[aria-current] { background: var(--hl); color: var(--ink); font-weight:
 </div></section>
 
 <section id="silicon"><div class="wrap">
-  <h2>10 · Real silicon: what the theory turns into</h2>
+  <h2><span class="sn">10 /</span> Real silicon: what the theory turns into</h2>
   <div class="tbl-wrap"><table>
     <caption class="src" style="caption-side:bottom;text-align:left;padding:8px 12px"><span class="kind bg">Background</span> typical choices; Opcode rules from Chapters A7–A9.</caption>
     <thead><tr><th>Agent</th><th>Interface</th><th>Typical Domain and Opcodes</th></tr></thead>
@@ -595,7 +776,7 @@ nav.toc a[aria-current] { background: var(--hl); color: var(--ink); font-weight:
 </div></section>
 
 <section id="changes"><div class="wrap">
-  <h2>11 · What changed from AXI4 and ACE to Issue L</h2>
+  <h2><span class="sn">11 /</span> What changed from AXI4 and ACE to Issue L</h2>
   <div class="tbl-wrap cmp"><table>
     <thead><tr><th>Topic</th><th><span class="ver old">H.c</span> AXI4 / ACE / AMBA 5 features</th><th><span class="ver new">L</span> AXI5 family</th><th>Spec</th></tr></thead>
     <tbody>
@@ -612,7 +793,7 @@ nav.toc a[aria-current] { background: var(--hl); color: var(--ink); font-weight:
 </div></section>
 
 <section id="verify"><div class="wrap">
-  <h2>12 · Verification</h2>
+  <h2><span class="sn">12 /</span> Verification</h2>
   <div class="grid g2">
     <div class="card"><h3>Assertions</h3><ul class="tight" style="font-size:14.5px">
       <li>Legal AxSNOOP/AxDOMAIN pair (Tables A7.3–A7.4) and memory type/Domain (Table A8.7). <span class="ref">p.126–136</span></li>
@@ -632,7 +813,7 @@ nav.toc a[aria-current] { background: var(--hl); color: var(--ink); font-weight:
 </div></section>
 
 <section id="quiz"><div class="wrap">
-  <h2>13 · Test yourself</h2>
+  <h2><span class="sn">13 /</span> Test yourself</h2>
   <p class="sub"><button class="btn" id="qa-toggle" type="button" aria-pressed="false">Show all answers</button></p>
   <details><summary>What are the three Domains and what does each guarantee? <span class="lvl">Basic</span></summary><div><p>System: visible to all, achieved by never caching (Non-cacheable; Device must use it). Non-shareable: no visibility requirement, software must use CMOs to share. Shareable: visible to all agents that mark it Shareable, via snooping and lookup.</p><p class="src"><span class="sl">Spec</span>§A8.3.1–A8.3.3, p.134</p></div></details>
   <details><summary>What does an I/O coherent Manager do and not do? <span class="lvl">Basic</span></summary><div><p>It reads and writes Shareable data through a coherent interconnect (ReadOnce, WriteUnique*), but it can't be snooped, so it must not cache Shareable data. Shareable_Cache_Support must be False.</p><p class="src"><span class="sl">Spec</span>§A8.4, p.137</p></div></details>
@@ -648,7 +829,7 @@ nav.toc a[aria-current] { background: var(--hl); color: var(--ink); font-weight:
 </div></section>
 
 <section id="refs"><div class="wrap">
-  <h2>14 · Spec reference index</h2>
+  <h2><span class="sn">14 /</span> Spec reference index</h2>
   <h3 style="margin:0 0 8px">ARM IHI 0022 Issue L</h3>
   <div class="tbl-wrap refidx"><table><thead><tr><th>Reference</th><th>Title in the spec</th><th class="num">Page</th><th>Used in</th></tr></thead><tbody>
     <tr><td>§A8.1, Figure A8.1</td><td>Caching in AXI</td><td class="num">132</td><td>1, 2</td></tr>
@@ -681,9 +862,28 @@ nav.toc a[aria-current] { background: var(--hl); color: var(--ink); font-weight:
     <tr><td>§E1.2, §E1.3, §E1.16</td><td>Cache stashing; deallocating transactions; prefetch</td><td class="num">E1-351, E1-355, E1-396</td><td>11</td></tr>
   </tbody></table></div>
 </div></section>
-<div class="wrap"><nav class="pager" aria-label="Guides"><a class="pv" href="responses-exclusives-atomics.html"><small>← Previous guide</small><strong>Responses, Exclusives &amp; Atomics</strong></a><a class="nx" href="qualifiers-debug-user.html"><small>Next guide →</small><strong>Qualifiers, Debug &amp; User</strong></a><a class="all" href="../index.html">All guides and the request map</a></nav></div></main>
+<div class="wrap"><nav class="pager" aria-label="Guides"><a class="pv" href="responses-exclusives-atomics.html"><small>← Previous · RESP</small><strong>Responses, Exclusives &amp; Atomics</strong></a><a class="nx" href="qualifiers-debug-user.html"><small>Next · QUAL →</small><strong>Qualifiers, Debug &amp; User</strong></a><a class="all" href="../index.html">HUB · all guides and the request map</a></nav></div></main>
 <footer><div class="wrap">Built from ARM IHI 0022 Issue L, Chapters A8 and A9, with Appendix B4; comparisons from Issue H.c Parts D and E. For sign-off, check the spec at the cited page.</div></footer>
 
+</div>
+<aside class="ctx" aria-label="Context">
+  <div class="ph">CONTEXT / INTERPRETATION</div>
+  <dl class="kv" id="ctx-kv"></dl>
+  <div class="ph">COLOUR KEY</div>
+  <ul class="key">
+    <li><i style="background:var(--lp)"></i>Manager drives</li>
+    <li><i style="background:var(--pl)"></i>Subordinate drives</li>
+    <li><i style="background:var(--sb)"></i>credits, properties, notes</li>
+  </ul>
+  <div class="ph">SOURCE TAGS</div>
+  <ul class="tags">
+    <li><span class="kind spec">Spec</span>stated in the spec</li>
+    <li><span class="kind derived">Derived</span>worked out from rules</li>
+    <li><span class="kind illus">Illustrative</span>example values</li>
+    <li><span class="kind bg">Background</span>practice, not spec</li>
+  </ul>
+</aside>
+</div>
 <script>
 (function () {
   function seq(parts) { var a = []; parts.forEach(function (p) { for (var i = 0; i < p[1]; i++) a.push(p[0]); }); return a; }
@@ -1129,6 +1329,132 @@ nav.toc a[aria-current] { background: var(--hl); color: var(--ink); font-weight:
   ["h-op", "h-dom"].forEach(function (k) { $(k).addEventListener("change", hit); });
   which(); hit();
 })();
+</script>
+<script>
+/* Terminal desk: function bar, light desk, sticky offsets, live context panel. */
+(function () {
+  "use strict";
+  var T = window.AXI_TERM || { routes: {} };
+  var root = document.documentElement;
+  function $(id) { return document.getElementById(id); }
+  function esc(s) { return String(s).replace(/[&<>"']/g, function (c) { return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]; }); }
+
+  /* ---- light / dark desk ---- */
+  var deskBtn = $("desk");
+  function setDesk(light, save) {
+    if (light) root.setAttribute("data-desk", "light"); else root.removeAttribute("data-desk");
+    if (deskBtn) deskBtn.setAttribute("aria-pressed", light ? "true" : "false");
+    if (save) { try { localStorage.setItem("axi-desk", light ? "light" : "dark"); } catch (e) { /* storage unavailable */ } }
+  }
+  setDesk(root.getAttribute("data-desk") === "light", false);
+  if (deskBtn) deskBtn.addEventListener("click", function () { setDesk(root.getAttribute("data-desk") !== "light", true); });
+
+  /* ---- sticky offset = height of the section tabs ---- */
+  var toc = document.querySelector("nav.toc");
+  function measure() { if (toc) root.style.setProperty("--toc-h", toc.offsetHeight + "px"); }
+  measure();
+  var mt; window.addEventListener("resize", function () { clearTimeout(mt); mt = setTimeout(measure, 120); });
+
+  /* ---- sections of this page ---- */
+  var secs = toc ? Array.prototype.map.call(toc.querySelectorAll("a[href^='#']"), function (a, i) {
+    var b = a.querySelector("b");
+    return {
+      id: a.getAttribute("href").slice(1),
+      num: b ? b.textContent.trim() : String(i + 1),
+      label: a.textContent.replace(/^\s*\d+\s*/, "").replace(/\s+/g, " ").trim().toUpperCase()
+    };
+  }) : [];
+  var ALIAS = { WAVE: "live", WAVES: "live", LIVE: "live", QUIZ: "quiz", TEST: "quiz", REFS: "refs", INDEX: "refs", REF: "refs", WHY: "why", RULES: "rationale", VERIFY: "verify", MAP: "map", NOTES: "notes" };
+
+  /* ---- function bar ---- */
+  var form = $("fn"), inp = $("fn-in"), msg = $("fn-msg"), help = $("help");
+  var timer;
+  function say(text, good) {
+    if (!msg) return;
+    msg.textContent = text; msg.className = "msg" + (good ? " good" : "");
+    clearTimeout(timer); timer = setTimeout(function () { msg.textContent = ""; }, 4500);
+  }
+  function jump(id) {
+    var el = document.getElementById(id);
+    if (!el) return false;
+    el.scrollIntoView({ block: "start" });
+    return true;
+  }
+  function run(raw) {
+    var c = String(raw || "").trim().toUpperCase().replace(/\s+/g, " ").replace(/\s*<?GO>?$/, "");
+    if (!c) return;
+    if (c === "HELP" || c === "?") { if (help) { help.hidden = !help.hidden; say(help.hidden ? "HELP CLOSED" : "HELP OPEN", true); } return; }
+    if (c === "LIGHT" || c === "DARK") { setDesk(c === "LIGHT", true); say(c + " DESK", true); return; }
+    if (c === "TOP") { window.scrollTo(0, 0); return; }
+    if (c === "MMU" || c === "UNTRANSLATED") c = "DVM";
+    if (c === T.mn) { window.scrollTo(0, 0); say(c + " · THIS PAGE", true); return; }
+    if (T.routes[c]) { say("LOADING " + c, true); window.location.href = T.routes[c]; return; }
+    var hit = null, n = c.replace(/^S/, "");
+    if (/^\d+$/.test(n)) secs.forEach(function (s) { if (s.num === String(+n)) hit = s.id; });
+    if (!hit && ALIAS[c] && document.getElementById(ALIAS[c])) hit = ALIAS[c];
+    if (!hit) secs.forEach(function (s) { if (!hit && (s.id.toUpperCase() === c || s.label.indexOf(c) === 0)) hit = s.id; });
+    if (!hit) secs.forEach(function (s) { if (!hit && c.length > 2 && s.label.indexOf(c) >= 0) hit = s.id; });
+    if (hit && jump(hit)) { say("→ " + c, true); return; }
+    say("UNKNOWN FUNCTION: " + c + " · TYPE HELP");
+  }
+  if (form && inp) {
+    form.addEventListener("submit", function (e) { e.preventDefault(); run(inp.value); inp.value = ""; });
+    inp.addEventListener("keydown", function (e) { if (e.key === "Escape") { inp.value = ""; inp.blur(); if (help) help.hidden = true; } });
+    document.addEventListener("keydown", function (e) {
+      var t = e.target, tag = t && t.tagName;
+      if (e.key === "/" && !e.ctrlKey && !e.metaKey && tag !== "INPUT" && tag !== "TEXTAREA" && tag !== "SELECT" && !(t && t.isContentEditable)) {
+        e.preventDefault(); inp.focus();
+      }
+    });
+  }
+
+  /* ---- context panel ---- */
+  var kv = $("ctx-kv");
+  if (!kv) return;
+  function count(sel) { return document.querySelectorAll(sel).length; }
+  var rows = [["CODE", T.mn || ""], ["CHAPTERS", T.ch || ""]];
+  if (T.mn === "HUB") {
+    rows.push(["PUBLISHED", T.published + " / " + T.total]);
+    if (count("#notes .card")) rows.push(["SPEC NOTES", count("#notes .card")]);
+    if (count("#tbody-topics tr")) rows.push(["TOPICS", count("#tbody-topics tr")]);
+  } else {
+    rows.push(["SECTIONS", secs.length]);
+    if (count("#sigbody tr")) rows.push(["SIGNALS", count("#sigbody tr")]);
+    if (count("#tabs .tab")) rows.push(["SCENARIOS", count("#tabs .tab")]);
+    if (count(".wcard")) rows.push(["RULE CARDS", count(".wcard")]);
+    if (count("#quiz details")) rows.push(["QUESTIONS", count("#quiz details")]);
+  }
+  rows.push(["READING", "—", "read"]);
+  if ($("cyc")) rows.push(["WAVEFORM", "—", "wave"]);
+  kv.innerHTML = rows.map(function (r) {
+    return "<dt>" + esc(r[0]) + "</dt><dd" + (r[2] ? " class=\"live\" id=\"kv-" + r[2] + "\"" : "") + ">" + esc(r[1]) + "</dd>";
+  }).join("");
+
+  var readEl = $("kv-read");
+  if (readEl && secs.length && window.IntersectionObserver) {
+    var byId = {}; secs.forEach(function (s) { byId[s.id] = s; });
+    var readObs = new IntersectionObserver(function (es) {
+      es.forEach(function (e) {
+        if (!e.isIntersecting) return;
+        var s = byId[e.target.id];
+        if (s) readEl.textContent = (s.num.length < 2 ? "0" : "") + s.num + " · " + s.label;
+      });
+    }, { rootMargin: "-20% 0px -70% 0px" });
+    secs.forEach(function (s) { var el = document.getElementById(s.id); if (el) readObs.observe(el); });
+  }
+
+  var waveEl = $("kv-wave"), cyc = $("cyc");
+  if (waveEl && cyc) {
+    var upd = function () {
+      var tab = document.querySelector("#tabs [aria-selected='true']");
+      waveEl.textContent = (tab ? tab.textContent.trim() + " · " : "") + cyc.textContent.trim();
+    };
+    upd();
+    var waveObs = new MutationObserver(upd);
+    waveObs.observe(cyc, { childList: true, characterData: true, subtree: true });
+  }
+})();
+
 </script>
 </body>
 </html>

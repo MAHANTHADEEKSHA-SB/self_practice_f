@@ -4,6 +4,8 @@ Plain-English study guides for the **AMBA AXI Protocol Specification, ARM IHI 00
 
 The guides are static HTML files. They work offline, need no install and no server, and are laid out for both desktop and phone screens.
 
+Each page is laid out like a data terminal: a **function bar** at the top (type a guide code such as `CHAN`, `BURST` or `DVM`, a section number, or `HELP`, then press GO or Enter; press `/` to jump to it), a status line, a numbered directory of guides on the left, and a context panel on the right that tracks the section and waveform step you are on. **LIGHT DESK** switches to a light theme and is remembered by your browser.
+
 > These are unofficial study notes. They are not affiliated with or endorsed by Arm. The specification itself is not included; get it from [developer.arm.com](https://developer.arm.com/documentation/ihi0022/latest/). For sign-off, always check the cited page of the spec.
 
 ## Quick start
@@ -44,8 +46,8 @@ Still to come: Power, Reset & Protection; Signals & Interface Classes; Interconn
 ```
 index.html            generated hub
 guides/*.html         generated guides, one self-contained file each
-src/series.json       guide order, names and output paths
-src/template/         shared CSS and the page engine (tables, waveforms, quiz)
+src/series.json       guide order, codes, names, chapters and output paths
+src/template/         shared CSS, the page engine (tables, waveforms, quiz) and terminal.js (function bar, desk switch, context panel)
 src/guides/<key>/     per-guide source: content.html, data.js, optional extra.js, meta.json
 tools/build.py        builds src/ into the generated pages
 ```

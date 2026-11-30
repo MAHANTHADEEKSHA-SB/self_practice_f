@@ -1,15 +1,15 @@
 [
- ["hub", "All guides", "index.html"],
- ["chan", "Channels & Handshake", "guides/channels-handshake.html"],
- ["burst", "Bursts & Addressing", "guides/bursts-addressing.html"],
- ["attr", "Request Attributes", "guides/request-attributes.html"],
- ["order", "IDs & Ordering", "guides/ids-ordering.html"],
- ["resp", "Responses, Exclusives & Atomics", "guides/responses-exclusives-atomics.html"],
- ["cache", "Caches & CMOs", "guides/caches-cmos.html"],
- ["qual", "Qualifiers, Debug & User", "guides/qualifiers-debug-user.html"],
- ["mmu", "Untranslated & DVM", "guides/untranslated-dvm.html"],
- ["pwr", "Power, Reset & Protection", null],
- ["sig", "Signals & Interface Classes", null],
- ["ic", "Interconnect & Bridges", null],
- ["axis", "AXI-Stream", null]
+ {"key": "hub",   "mn": "HUB",   "name": "All guides",                      "ch": "A1–B4 · index",    "path": "index.html"},
+ {"key": "chan",  "mn": "CHAN",  "name": "Channels & Handshake",            "ch": "A1–A2",            "path": "guides/channels-handshake.html"},
+ {"key": "burst", "mn": "BURST", "name": "Bursts & Addressing",             "ch": "A3.1–A3.2",        "path": "guides/bursts-addressing.html"},
+ {"key": "attr",  "mn": "ATTR",  "name": "Request Attributes",              "ch": "A4",               "path": "guides/request-attributes.html"},
+ {"key": "order", "mn": "ORDER", "name": "IDs & Ordering",                  "ch": "A5",               "path": "guides/ids-ordering.html"},
+ {"key": "resp",  "mn": "RESP",  "name": "Responses, Exclusives & Atomics", "ch": "A3.3, A6–A7",      "path": "guides/responses-exclusives-atomics.html"},
+ {"key": "cache", "mn": "CACHE", "name": "Caches & CMOs",                   "ch": "A8–A9",            "path": "guides/caches-cmos.html"},
+ {"key": "qual",  "mn": "QUAL",  "name": "Qualifiers, Debug & User",        "ch": "A10–A12",          "path": "guides/qualifiers-debug-user.html"},
+ {"key": "mmu",   "mn": "DVM",   "name": "Untranslated & DVM",              "ch": "A13, A15",         "path": "guides/untranslated-dvm.html"},
+ {"key": "pwr",   "mn": "PWR",   "name": "Power, Reset & Protection",       "ch": "A14, A16",         "path": null},
+ {"key": "sig",   "mn": "SIG",   "name": "Signals & Interface Classes",     "ch": "B1–B4",            "path": null},
+ {"key": "ic",    "mn": "IC",    "name": "Interconnect & Bridges",          "ch": "rules + practice", "path": null},
+ {"key": "axis",  "mn": "AXIS",  "name": "AXI-Stream",                      "ch": "IHI 0051B",        "path": null}
 ]
