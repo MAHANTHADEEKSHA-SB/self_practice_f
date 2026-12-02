@@ -11,12 +11,15 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and
 - Tab 0 on every guide: an interactive block map with zoom (**−**, **+**, **FIT**, **1x**), pan, **LABELS** and **HIDE**, and a legend for command, data, return and management paths. Every box and arrow cites its spec section and page and links to the tab that explains it. The hub's tab 0 is a whole-stack map whose boxes open the guides.
 - Command bar functions: guide codes (FDI, D2D, LTSM, …), `HUB`, `MAP`, tab numbers, `WHY` / `RULES` / `LIVE` / `QUIZ` / `REFS`, `NEXT` / `PREV`, `ALL` / `TABS`, `LIGHT` / `DARK`, `RESET READ`, `HELP`; keys `/`, `[`, `]` and Esc.
 - Rule cards and signal-table rows can be clicked to show them in the context panel.
+- Each tab is a bordered panel with a `NN / CODE / TAB` label, a bold headline, a summary and a TOP SPEC box (the spec section the tab cites most, worked out from its citations).
+- A component inspector beside the block map on wide screens: path, kind, connections, explanation, key facts with amber lead terms, citation; with nothing selected, a clickable list of every component.
 - `src/series.json`: one place for guide order, codes, chapters and panel text.
 - `python tools/build.py --publish DIR` writes copies linked to the online editions.
 
 ### Changed
 
-- Dark terminal look with IBM Plex Mono throughout; a light desk is one click away and is remembered.
+- Dark terminal look with IBM Plex Mono throughout (bold 700 for headlines); a light desk is one click away and is remembered.
+- The guide introduction shows only on its first reading tab; panel titles are cyan, callouts amber-edged, filter chips dashed, and the function box has its label outside and GO as its own button.
 - The navigation bar and the hub's layer-map section are replaced by the function directory and the stack map.
 - `check_site.py` checks the function directory instead of the old navigation bar.
 - Layout adapts below 1320 px and 980 px: on a phone the directory is a strip and the context panel a bottom sheet.

@@ -49,7 +49,8 @@ A guide body is a sequence of sections. Section ids double as anchors and as tab
 At load, `terminal.js` turns this into the desk:
 
 - Every `main > section[id]` becomes a tab. The tab number comes from the `N · ` prefix of its `h2`; the short tab label comes from the matching link in `nav.toc`, which is then rebuilt as the tab strip. Keep the toc links and the `h2` numbers in step.
-- The hero (everything in `.hero` except the eyebrow and `h1`) shows only on the `why` tab (or the first content tab if there is none), so the block map stays above the fold.
+- Each section becomes a panel: `terminal.js` moves the `h2` and the `p.sub` right after it into a header band (`.shead`) with a label (`NN / CODE / TAB`), and the rest of the section into `.sbody`. The header's **TOP SPEC** box is computed from the `§` citations in the section: the deepest section prefix shared by at least 60% of them, otherwise the two most-cited sections. On the block-map tab it uses the map's `ref` fields.
+- The hero (`header.top`) shows only on the `why` tab (or the first content tab if there is none); elsewhere the panel label and the context strip name the guide.
 - Each section gets previous / next links at its foot.
 - Rule cards (`.wcard`) and signal-table rows (`#sigbody tr`) become inspectable: a click shows them in the context panel.
 - Without JavaScript nothing is hidden: the page reads as one long document.
@@ -222,7 +223,9 @@ An **edge**: `{ from, to, type, label, both, x, y, pts, lt, ldx, ldy, info }`
 | `both` | Arrowheads at both ends |
 | `label` | Drawn on the longest segment at fraction `lt` (default 0.5), shifted by `ldx` / `ldy`. Its box is about 7.9 units per character + 16 wide: leave room in the channel |
 
-`info` (nodes and edges) fills the context panel: `{ t, what, why, facts: [..], ref, tag, go }`. `t` is the panel title for an edge (nodes use `label`); `ref` is the citation, tagged `Spec` unless `tag` says `derived`, `illus` or `bg`; `go` is the id of the tab that explains it (shown as an "Open tab" button). Every `info` must cite § and page like the rest of the page, and the facts must come from the guide's own verified text.
+`title` is `"Subject / headline"`: the headline becomes the tab's panel headline, the subject the map panel's title, and `sub` the tab's summary.
+
+`info` (nodes and edges) fills the component inspector (and the context panel when the inspector is not beside the map): `{ t, what, why, facts: [..], ref, tag, go }`. `t` is the panel title for an edge (nodes use `label`); `ref` is the citation, tagged `Spec` unless `tag` says `derived`, `illus` or `bg`; `go` is the id of the tab that explains it (shown as an "Open tab" button). Every `info` must cite § and page like the rest of the page, and the facts must come from the guide's own verified text.
 
 After editing a map, rebuild and look at it: labels must not overlap boxes or each other, and the guide should still not scroll sideways at 390 px.
 
@@ -232,6 +235,7 @@ After editing a map, rebuild and look at it: labels must not overlap boxes or ea
 - **State:** `localStorage` keys `ucie-desk` (`light` or `dark`), `ucie-read:<slug>` (read tab ids) and `ucie-total:<slug>` (tab count, used by the hub). All access is wrapped in try/catch, so blocked storage only loses the memory.
 - **Routing:** the URL hash is the current tab (`#live`); links to `#ids` inside a section switch to its tab and scroll to it. Back and forward work.
 - **Commands:** `run()` in `terminal.js` maps guide codes and aliases (from `window.TERM`, built from `series.json`) to pages, and words such as `MAP`, `LIVE` or `RULES` to tabs. Add a page-specific tab word to `ALIAS` there.
+- **Component inspector:** `#tinsp`, next to `#tmap` inside `.tpgrid`. A container query on `main` puts it beside the map when the content column is at least 1080 px wide (about a 1600 px window); otherwise it sits below the map and map selections also go to the context panel. It shows the selection's path (guide code, enclosing groups, label), a `key = value` box (kind and link count for a box; type and ends for an arrow; the tab), the explanation, `Lead: text` facts as rows with an amber lead, the citation and connected items. With nothing selected it lists every component that has `info`.
 - **API:** `window.UTerm = { show(id), select(item), clear(), run(text) }`. `select` takes the same fields as `info` plus `title`, `typeName`, `sub`, `html` (preformatted body) and `rel` (related items with a `run` callback).
 
 ## 7. Adding a new guide

@@ -90,8 +90,10 @@ Suggested order for a first read: Protocol Mappings → FDI → D2D Adapter → 
 | Command bar (top) | Type a command and press Enter or **GO**. **LIGHT DESK** / **DARK DESK** switches colours; **READ ALL** shows every tab as one long page (press again for tabs). |
 | Context strip | Chapter, spec revision and the guide's key facts at a glance. |
 | Tabs | One numbered tab per section. Tab 0 is the block map (the stack map on the hub). A dot marks tabs you have read: a tab counts as read after about 2.5 s on it, or once scrolled into view in READ ALL. |
+| Section panel | Each tab is one bordered panel: a label (tab number / guide code / tab name), a headline, a one-paragraph summary and a **TOP SPEC** box naming the spec section the tab cites most. The guide's introduction shows only on its first reading tab. |
+| Component inspector | Beside the block map on wide windows (below it on narrower ones): the selected box or arrow with its path, kind, connections, explanation, key facts and spec reference. With nothing selected it lists every component; click one to select it. |
 | Function directory (left) | Every guide with its code; the current one is highlighted. |
-| Context panel (right) | Explains the selected box, arrow, rule card or signal row: what it is, why it exists, key facts and the spec reference, with a button to open the tab that covers it. With nothing selected it summarises the guide and shows read progress. On a phone it opens as a sheet from the bottom. |
+| Context panel (right) | The guide's summary, current tab and read progress, why the block exists and the colour key. A clicked rule card or signal row shows here, and so does a map selection when the inspector is not beside the map. On a phone it opens as a sheet from the bottom. |
 
 Commands (not case-sensitive):
 
@@ -110,7 +112,7 @@ Commands (not case-sensitive):
 
 Press `/` anywhere to jump to the command bar, and Esc to clear it or the current selection.
 
-**Block maps.** Every box and arrow is clickable. Arrow colours: amber solid for commands and requests, cyan solid for data, cyan dotted for returns, status and completions, violet dashed for sideband and management (each map's legend names what they carry there). Use **−**, **+**, **FIT** and **1x** to zoom, drag to pan, **LABELS** to hide arrow labels and **HIDE** to collapse the map (**SHOW** brings it back). Selecting an item dims everything not connected to it. Double-click a box on the hub's stack map to open that guide. Keyboard: Tab to an item, Enter to select it, Esc to clear.
+**Block maps.** Every box and arrow is clickable and shows in the component inspector. Arrow colours: amber solid for commands and requests, cyan solid for data, cyan dotted for returns, status and completions, violet dashed for sideband and management (each map's legend names what they carry there). Use **−**, **+**, **FIT** and **1x** to zoom, drag to pan, **LABELS** to hide arrow labels and **HIDE** to collapse the map (**SHOW** brings it back). Selecting an item dims everything not connected to it. Double-click a box on the hub's stack map to open that guide. Keyboard: Tab to an item, Enter to select it, Esc to clear.
 
 The desk remembers your colour choice and read marks in the browser's local storage, per page. Nothing leaves your machine.
 

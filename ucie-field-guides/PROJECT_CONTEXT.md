@@ -14,8 +14,8 @@ The source files and current Git history take precedence over stale status notes
 | Branch | `main` is at `9daff47` (PRs #1 and #2 merged). Current work: `feat/ucie-field-guides-terminal` |
 | Pull requests | #1 and #2 merged. The terminal-desk PR from `feat/ucie-field-guides-terminal` is open for the owner to review; if `git log main` shows "terminal desk", it has been merged |
 | Content state | Version 2.0.0: hub plus eleven guides in the terminal-desk layout, each with a block map (tab 0), built and checked |
-| Latest user request | 30 November 2026, with a screenshot of a dark "architecture terminal" UI: remake the pages in that style (layout and look only, none of its names or content) |
-| Current change | Desk shell (command bar, context strip, numbered tabs with read marks, function directory, context panel, light/dark desk, read-all) generated for every page; a cited block map per guide and a stack map on the hub; `series.json`; `--publish`; docs |
+| Latest user request | 2 December 2026, with a second screenshot of the same terminal UI (its topology tab): "use this Bloomberg-inspired design and modify the existing stuff". Before that, 30 November: remake the pages in that style (layout and look only, none of its names or content) |
+| Current change | Desk shell (command bar, context strip, numbered tabs with read marks, function directory, context panel, light/dark desk, read-all) generated for every page; a cited block map per guide and a stack map on the hub; `series.json`; `--publish`; docs. Second pass (2 December): section panels with label, headline and TOP SPEC box; a component inspector beside the map; cyan panel titles, amber callouts, dashed chips, split function box |
 | Unfinished work from the last request | None. All twelve online copies, FDI included, were republished from this branch on 30 November 2026 (section 7) |
 | Next task | The owner reviews the look and merges the PR. Any change to the look should be made once in `src/template/terminal.*` or `build.py` so it applies to every page |
 | Spec | `UCIE_3.0.pdf` in the owner's claude.ai Project "UCIE_3.0". Never commit it |
@@ -48,6 +48,8 @@ The owner prefers honest, rigorous assessment over agreement. Flag doubts, spec 
 | Block-map facts come from each guide's own verified text, with § and page | Same citation rule as the pages; the map is a second view of the guide, not new claims |
 | `series.json` is the one list of guides | Directory order, command codes, panel text and online URLs in one place |
 | Dark desk by default, light desk one click away and remembered | Matches the requested look; light remains for printing and bright rooms |
+| TOP SPEC boxes are computed from each tab's own § citations, not written by hand | Always consistent with the content; no new claims to verify |
+| Map selections go to an inspector beside the map only when there is room (content column ≥ 1080 px) | Below that, a side-by-side map would be too small to read, so the selection also shows in the context panel |
 
 ## 3. Starting from a new agent environment
 
@@ -167,6 +169,7 @@ To republish: run `python tools/build.py --publish /some/dir` (outside the repo;
 
 | Terminal desk, 30 November 2026 | Both checks passed (12 pages, 361 links). Headless Chromium from `file://`: all 12 pages with no script errors and no horizontal overflow at 390, 1280 and 1440 px. Every block map screenshotted at 1600 px and reviewed for overlapping labels. Clicked through: selecting a map box fills the context panel, `#hash` routing, `MAP`, `]`, a guide code (`LTSM`) loading another page, the waveform viewer inside its tab | Firefox, Safari, touch devices, screen readers. The light desk was looked at on the hub, RDI and Sideband only |
 | Online copies, 30 November 2026 | All twelve republished with `publish_files` from `build.py --publish` output of the PR branch; link rewriting checked in the output | That the online copies render the same as the repo pages (not re-opened after publishing) |
+| Second design pass, 2 December 2026 | Both checks passed (12 pages, 361 links). Headless Chromium: all 12 pages with no script errors or horizontal overflow at 390, 1280, 1440 and 1920 px; every section has a panel header (TOP SPEC on all but the 5 sections that cite no §). Screenshots reviewed at 1920 px (inspector beside the map), 1440 px (inspector below, selection in the context panel), 390 px (bottom sheet) and the light desk. Checked after the DOM move: signal filter chips, waveform Next, quiz answers, rule-card selection | Firefox, Safari, touch devices, screen readers |
 | Block-map facts, 30 November 2026 | Taken from each guide's verified text; section and page numbers spot-checked against the extracted spec (for example SBINIT p.133, Table 3-7 p.85–86, MSI terminating the UiRB walk p.519) | A full independent review of every map citation |
 
 The browser checks used Playwright outside the repository; there is no automated browser harness in the repo yet.
