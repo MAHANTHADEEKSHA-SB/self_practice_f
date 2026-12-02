@@ -1,0 +1,114 @@
+{
+  "hub": {
+    "code": "HUB",
+    "label": "All guides",
+    "title": "UCIe 3.0 Field Guides",
+    "ch": "Rev 3.0 · v1.0",
+    "fn": "Index / stack map",
+    "what": "Entry point: the whole UCIe stack as a clickable map, every guide, reading paths, a topic finder and the spec notes found while building.",
+    "why": "The spec is organized by chapter, not by how a link actually works. The map shows how the pieces connect before you open a guide.",
+    "ctx": [["SPEC", "UCIe 3.0 · v1.0 · 5 Aug 2025"], ["GUIDES", "11"], ["RATES", "4–64 GT/s"], ["SPEC NOTES", "4"]],
+    "online": "https://claude.ai/artifact/7chShzJf9JzLfXEsmqSyyj"
+  },
+  "guides": [
+    {
+      "slug": "protocol-mappings", "code": "PROTO", "label": "Protocol Mappings",
+      "title": "UCIe Protocol Mappings Field Guide", "ch": "Ch 2", "fn": "Mapping / flit formats",
+      "aliases": ["PROTOCOL", "PROTOCOLS", "MAPPING", "PCIE", "CXL", "STREAMING"],
+      "what": "How PCIe, CXL, Streaming and Management Transport traffic is carried over UCIe, and which flit format each protocol uses.",
+      "why": "UCIe carries existing protocols instead of inventing a new one, so protocol IP and software are reused. The mapping fixes how each protocol's traffic fills UCIe flits.",
+      "ctx": [["CH", "2"], ["PROTOCOLS", "PCIe · CXL · Streaming · Mgmt"], ["FORMATS", "Raw · 68B · 256B"]],
+      "online": "https://claude.ai/artifact/18PbtHC6WrzkkJm8zY7wwG"
+    },
+    {
+      "slug": "fdi", "code": "FDI", "label": "Flit-aware D2D Interface",
+      "title": "UCIe FDI Field Guide", "ch": "Ch 10.2–10.3", "fn": "Interface / protocol ↔ adapter",
+      "aliases": ["FLIT-AWARE"],
+      "what": "The interface between a Protocol Layer and the D2D Adapter. There is one FDI per Protocol Layer; both sides share one clock (lclk) and one reset source.",
+      "why": "A PCIe or CXL controller from one vendor must drop onto an Adapter and PHY from another. FDI fixes the boundary handshakes and keeps CRC and retry out of the Protocol Layer.",
+      "ctx": [["CH", "10.2–10.3"], ["LP_*", "Protocol Layer drives"], ["PL_*", "Adapter drives"], ["CLOCK", "lclk"]],
+      "online": "https://claude.ai/artifact/M798v9JqPq9f3Kbu7C1sum"
+    },
+    {
+      "slug": "d2d-adapter", "code": "D2D", "label": "Die-to-Die Adapter",
+      "title": "UCIe D2D Adapter Field Guide", "ch": "Ch 3", "fn": "Reliability / arbitration",
+      "aliases": ["ADAPTER", "ADP", "RETRY", "CRC"],
+      "what": "Sits between the Protocol Layers and the PHY. It builds and checks flits (CRC), retries corrupted ones, multiplexes up to two protocol stacks and negotiates capabilities with the far die.",
+      "why": "Reliability and link management live in one shared block instead of every protocol controller, so protocol IP stays unchanged.",
+      "ctx": [["CH", "3"], ["FORMATS", "1–6"], ["CRC", "16-bit / 128 B"], ["SEQ NUM", "8-bit"]],
+      "online": "https://claude.ai/artifact/DNjM1S52bsDAqfrq6MxTAM"
+    },
+    {
+      "slug": "rdi", "code": "RDI", "label": "Raw D2D Interface",
+      "title": "UCIe RDI Field Guide", "ch": "Ch 10.1, 10.3", "fn": "Interface / adapter ↔ PHY",
+      "aliases": ["RAW"],
+      "what": "The interface between the D2D Adapter and the Physical Layer. Its signal list is a subset of FDI's.",
+      "why": "It separates link-layer IP from PHY IP so either can be swapped, and gives the PHY one standard way to report state, manage power and fail.",
+      "ctx": [["CH", "10.1"], ["LP_*", "Adapter drives"], ["PL_*", "PHY drives"], ["LINKERROR", "≥ 16 ms"]],
+      "online": "https://claude.ai/artifact/BiH5r2eENTNccnp9rzY1Ff"
+    },
+    {
+      "slug": "logical-phy", "code": "LPHY", "label": "Logical PHY",
+      "title": "UCIe Logical PHY Field Guide", "ch": "Ch 4.1–4.4", "fn": "Lane mapping / repair",
+      "aliases": ["LOGICAL", "PHY", "LANES", "REPAIR"],
+      "what": "Maps RDI bytes onto lanes, frames them with Valid, carries sideband packets, and handles lane reversal, lane repair and width degrade.",
+      "why": "Bumps and lanes fail in manufacturing and routing varies. The logical PHY hides lane order and failures so the layers above always see a clean byte stream.",
+      "ctx": [["CH", "4.1–4.4"], ["VALID", "1111 0000 / 8 UI"], ["SPARES", "2 per 32 lanes (Adv)"]],
+      "online": "https://claude.ai/artifact/S5XznLjB49UX3GCe5XVG9g"
+    },
+    {
+      "slug": "link-training", "code": "LTSM", "label": "Link Training",
+      "title": "UCIe Link Training (LTSM) Field Guide", "ch": "Ch 4.5–4.7", "fn": "Link training state machine",
+      "aliases": ["TRAINING", "TRAIN", "MBTRAIN"],
+      "what": "Brings a link from reset to ACTIVE: sideband first, then mainband initialization and training at speed; also retrain, power states and runtime recalibration.",
+      "why": "Every channel is different. Training finds working lanes, the data rate and the timing before traffic flows, and retrains when conditions change.",
+      "ctx": [["CH", "4.5–4.7"], ["PATH", "RESET → SBINIT → MBINIT → MBTRAIN → LINKINIT → ACTIVE"], ["RESET", "≥ 4 ms"]],
+      "online": "https://claude.ai/artifact/Fh6KiFeJvxEV8ysGysDWca"
+    },
+    {
+      "slug": "electrical-ucie-3d", "code": "ELEC", "label": "Electrical & UCIe-3D",
+      "title": "UCIe Electrical Layer and UCIe-3D Field Guide", "ch": "Ch 5–6", "fn": "Electrical / AFE / 3D",
+      "aliases": ["ELECTRICAL", "AFE", "3D", "UCIE-3D", "CLOCKING"],
+      "what": "The analog layer: package types, the module, forwarded clocking, transmitter and receiver rules, channel limits, BER targets, sideband electricals and UCIe-3D.",
+      "why": "It pins down signalling so any two compliant dies share a rate, with a PHY small and low-power enough for short on-package channels.",
+      "ctx": [["CH", "5–6"], ["RATES", "4–64 GT/s"], ["MODULE", "x64 Adv · x16 Std"], ["UCIE-3D", "≤ 4 GT/s"]],
+      "online": "https://claude.ai/artifact/VSX4ykV8mGfRPiECEH7BGh"
+    },
+    {
+      "slug": "sideband", "code": "SB", "label": "Sideband",
+      "title": "UCIe Sideband Field Guide", "ch": "Ch 7", "fn": "Side channel / messages",
+      "aliases": ["SIDEBAND", "SIDE"],
+      "what": "The separate, always-on side channel used for training, register access, link-state messages, errors and management traffic.",
+      "why": "The mainband cannot carry its own setup or report its own failure. A simpler channel that comes up first does both.",
+      "ctx": [["CH", "7"], ["RATE", "800 MT/s"], ["TIMEOUT", "8 ms"], ["STALL", "every 4 ms"]],
+      "online": "https://claude.ai/artifact/8zJfjwW5ugreS1eS2eJC7E"
+    },
+    {
+      "slug": "manageability-uda", "code": "MGMT", "label": "Manageability & UDA",
+      "title": "UCIe Manageability, MTP and UDA Field Guide", "ch": "Ch 8", "fn": "Management / test & debug",
+      "aliases": ["MANAGEABILITY", "MTP", "UDA", "MANAGEMENT"],
+      "what": "The management network across chiplets (Management Transport Packets), how it rides on sideband or mainband, and the UCIe DFx Architecture (UDA) for test and debug.",
+      "why": "A package of chiplets needs one way to discover, configure, update and debug every chiplet, including while the mainband is down.",
+      "ctx": [["CH", "8"], ["TRAFFIC CLASSES", "8"], ["HEARTBEAT", "8 ms timer · MPM ≤ 4 ms"]],
+      "online": "https://claude.ai/artifact/XcuEJud8iJJhsyjLXWFB1A"
+    },
+    {
+      "slug": "registers-discovery", "code": "REGS", "label": "Registers & Discovery",
+      "title": "UCIe Registers and Software Discovery Field Guide", "ch": "Ch 9, App A", "fn": "Software view / registers",
+      "aliases": ["REGISTERS", "REG", "DVSEC", "MAILBOX", "DISCOVERY"],
+      "what": "How software finds a UCIe link (UEDT, UiRB, DVSECs), controls and monitors it, reaches the far die through the mailbox, and reads errors.",
+      "why": "A link shared by two stacks does not fit PCIe's one-port-per-link model, so UCIe adds its own registers while PCIe and CXL software keeps working.",
+      "ctx": [["CH", "9 · App A"], ["VENDOR ID", "D2DEh"], ["MAILBOX", "6 registers"], ["NOTE", "3 width encodings", "warn"]],
+      "online": "https://claude.ai/artifact/QjHgXqUo14UP9Uos98Qv8R"
+    },
+    {
+      "slug": "retimers-compliance", "code": "RTMR", "label": "Retimers & Compliance",
+      "title": "UCIe Retimers and Compliance Field Guide", "ch": "§1.3 · Ch 11", "fn": "Off-package / compliance",
+      "aliases": ["RETIMER", "RETIMERS", "COMPLIANCE", "COMP", "GOLDEN"],
+      "what": "Retimers that carry a UCIe link off the package, and the compliance hooks used to test a die against a Golden Die.",
+      "why": "Retimers extend reach without breaking the end-to-end contract between two dies; compliance gives every vendor the same test hooks.",
+      "ctx": [["CH", "§1.3 · 11 · §9.5.4"], ["CREDIT", "256 B"], ["STALL", "every 4 ms"], ["TEST", "Golden Die"]],
+      "online": "https://claude.ai/artifact/2QTGRv6CUpsbHnJK8L6hiL"
+    }
+  ]
+}

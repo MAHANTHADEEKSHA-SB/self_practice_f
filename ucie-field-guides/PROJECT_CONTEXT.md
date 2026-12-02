@@ -1,6 +1,6 @@
 # UCIe 3.0 Field Guides — agent handoff and project context
 
-Last updated: 16 November 2026 (Asia/Kolkata).
+Last updated: 30 November 2026 (Asia/Kolkata).
 This file is the durable handoff for an agent that has not seen the original chat.
 Read it together with [AGENTS.md](AGENTS.md), [README.md](README.md) and [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md).
 The source files and current Git history take precedence over stale status notes; update this file when they change.
@@ -11,13 +11,13 @@ The source files and current Git history take precedence over stale status notes
 | --- | --- |
 | Repository | `MAHANTHADEEKSHA-SB/self_practice_f` |
 | Directory | `ucie-field-guides/`; run the Python tools from here |
-| Branch | Version 1.0.0 is on `main` (merge commit `fa6d19f`). Follow-ups are on `chore/ucie-field-guides-post-merge-followups` |
-| Pull requests | [#1](https://github.com/MAHANTHADEEKSHA-SB/self_practice_f/pull/1) merged by the owner on 10 November 2026. Follow-up [#2](https://github.com/MAHANTHADEEKSHA-SB/self_practice_f/pull/2) from the `chore/…` branch is open; if `git log main` already shows "add FDI quiz", it has been merged |
-| Content state | Version 1.1.0: hub plus eleven guides, every guide with a quiz, built and checked |
-| Latest user request | 16 November 2026: check whether anything is required or needs modifying and do it (full freedom given) |
-| Current change | Post-merge audit: FDI quiz added, CI workflow added, root README project index added, this file brought up to date |
-| Unfinished work from the last request | None |
-| Next task | The owner reviews and merges the follow-up PR. No content work has been selected after that |
+| Branch | `main` is at `9daff47` (PRs #1 and #2 merged). Current work: `feat/ucie-field-guides-terminal` |
+| Pull requests | #1 and #2 merged. The terminal-desk PR from `feat/ucie-field-guides-terminal` is open for the owner to review; if `git log main` shows "terminal desk", it has been merged |
+| Content state | Version 2.0.0: hub plus eleven guides in the terminal-desk layout, each with a block map (tab 0), built and checked |
+| Latest user request | 2 December 2026, with a second screenshot of the same terminal UI (its topology tab): "use this Bloomberg-inspired design and modify the existing stuff". Before that, 30 November: remake the pages in that style (layout and look only, none of its names or content) |
+| Current change | Desk shell (command bar, context strip, numbered tabs with read marks, function directory, context panel, light/dark desk, read-all) generated for every page; a cited block map per guide and a stack map on the hub; `series.json`; `--publish`; docs. Second pass (2 December): section panels with label, headline and TOP SPEC box; a component inspector beside the map; cyan panel titles, amber callouts, dashed chips, split function box |
+| Unfinished work from the last request | None. All twelve online copies, FDI included, were republished from this branch on 30 November 2026 (section 7) |
+| Next task | The owner reviews the look and merges the PR. Any change to the look should be made once in `src/template/terminal.*` or `build.py` so it applies to every page |
 | Spec | `UCIE_3.0.pdf` in the owner's claude.ai Project "UCIE_3.0". Never commit it |
 
 Do not rebuild the guides from scratch or treat the backlog in section 10 as an assignment. Compare your checkout with this card first and do not reset newer work to it.
@@ -26,7 +26,7 @@ Do not rebuild the guides from scratch or treat the backlog in section 10 as an 
 
 Plain-English learning pages for the UCIe 3.0 specification, because the spec "has it all jumbled". Every page follows the format of the owner's original **FDI Field Guide**: it explains why each rule exists, cites a section and page for every fact, and has step-through waveforms and an interview-style quiz. Audience: design verification and design engineers.
 
-History of requests: (1) the same treatment as FDI for every part of the spec, with scope "everything" (Electrical and UCIe-3D included) and build order left to the agent; (2) a hub linking all guides; (3) a separate directory in this repository with a README for people who download it, and industry-standard branch names and commits; (4) handoff docs for another agent; (5) rebase onto the latest `main` before committing again.
+History of requests: (1) the same treatment as FDI for every part of the spec, with scope "everything" (Electrical and UCIe-3D included) and build order left to the agent; (2) a hub linking all guides; (3) a separate directory in this repository with a README for people who download it, and industry-standard branch names and commits; (4) handoff docs for another agent; (5) rebase onto the latest `main` before committing again; (6) a post-merge audit with full freedom; (7) remake every page in the style of a dark architecture-terminal UI the owner showed (command bar, function directory, numbered tabs, context panel, interactive block diagrams with zoom and a legend).
 
 The owner prefers honest, rigorous assessment over agreement. Flag doubts, spec inconsistencies and unverified values instead of smoothing them over.
 
@@ -43,6 +43,13 @@ The owner prefers honest, rigorous assessment over agreement. Flag doubts, spec 
 | Spec PDF and extracted text never committed | Copyright of the UCIe Consortium |
 | Conventional Commits with scope `ucie-field-guides`, feature branch and PR | Matches the repo's `feat(dv-workbench): …` style; the owner merges |
 | Google Fonts optional | Nicer type online; system fonts offline with no loss of content |
+| The desk is generated around unchanged page bodies (build time + `terminal.js` at load) | All twelve pages get the same layout, including standalone FDI, without rewriting their content; without JavaScript a page still reads as one document |
+| Only the layout idea of the reference UI is used | The owner asked for the look; its product names and content are not ours to copy |
+| Block-map facts come from each guide's own verified text, with § and page | Same citation rule as the pages; the map is a second view of the guide, not new claims |
+| `series.json` is the one list of guides | Directory order, command codes, panel text and online URLs in one place |
+| Dark desk by default, light desk one click away and remembered | Matches the requested look; light remains for printing and bright rooms |
+| TOP SPEC boxes are computed from each tab's own § citations, not written by hand | Always consistent with the content; no new claims to verify |
+| Map selections go to an inspector beside the map only when there is room (content column ≥ 1080 px) | Below that, a side-by-side map would be too small to read, so the selection also shows in the context panel |
 
 ## 3. Starting from a new agent environment
 
@@ -58,7 +65,7 @@ The owner prefers honest, rigorous assessment over agreement. Flag doubts, spec 
 
 | Guide | File | Spec | Interactive parts |
 | --- | --- | --- | --- |
-| Hub | `index.html` | all | layer map, guide cards, reading paths, topic finder (37 topics), spec notes |
+| Hub | `index.html` | all | stack map (tab 0), guide cards, reading paths, topic finder (37 topics), spec notes |
 | FDI | `guides/fdi.html` | Ch 10.2–10.3 | 9 waveform tabs, 4 mini handshakes, signal table, verification section, 7-question quiz |
 | RDI | `guides/rdi.html` | Ch 10.1, 10.3 | 7 tabs, 3 minis, signal table |
 | D2D Adapter | `guides/d2d-adapter.html` | Ch 3 | flit-format byte map, truth-table resolver, 4 tabs |
@@ -71,7 +78,7 @@ The owner prefers honest, rigorous assessment over agreement. Flag doubts, spec 
 | Retimers & Compliance | `guides/retimers-compliance.html` | §1.3, Ch 3, 4, 11, §9.5.4 | retry-injection register builder, 3 tabs, 10 cards |
 | Electrical & UCIe-3D | `guides/electrical-ucie-3d.html` | Ch 5–6 | per-rate lookup, 3D bundle-repair calculator, 3 tabs, 12 cards |
 
-Later guides are deliberately leaner (about 8 to 14 rule cards and 1 to 4 scenarios). Not covered in depth: bump maps and module naming (§5.7.2.2–5.7.3.4), every PHY register bit (§9.5.3.22–9.5.3.39), the §10.3.5 example flows, Streaming protocol specifics, Chapter 8 details (UMAP, security, firmware download), §4.4 test modes, Appendix B (AIB).
+Every guide also has a tab 0 block map with cited boxes and arrows. Later guides are deliberately leaner (about 8 to 14 rule cards and 1 to 4 scenarios). Not covered in depth: bump maps and module naming (§5.7.2.2–5.7.3.4), every PHY register bit (§9.5.3.22–9.5.3.39), the §10.3.5 example flows, Streaming protocol specifics, Chapter 8 details (UMAP, security, firmware download), §4.4 test modes, Appendix B (AIB).
 
 These are study notes. They are not a normative restatement of the spec and not a substitute for checking the cited page.
 
@@ -81,9 +88,13 @@ Paths are relative to `ucie-field-guides/`. Details and data formats are in [doc
 
 | Path | Responsibility |
 | --- | --- |
-| `tools/build.py` (`GUIDES`) | Builds every page; the `GUIDES` list sets navigation order and titles |
-| `tools/check_site.py` | Links, anchors, duplicate ids, allowed external hosts, navigation completeness |
-| `src/template/` | Shared head, CSS (colors as variables, dark mode) and the waveform engine |
+| `tools/build.py` | Builds every page and generates the desk (command bar, directory, context panel); `--check`, `--publish DIR` |
+| `src/series.json` | Guide order, codes, aliases, chapters, context-strip rows, panel text, online URLs |
+| `tools/check_site.py` | Links, anchors, duplicate ids, allowed external hosts, function-directory completeness |
+| `src/template/` | Shared head, CSS (colors as variables) and the waveform engine |
+| `src/template/terminal.css`, `terminal.js` | The desk: layout, dark/light colours, tabs, read marks, routing, commands, context panel |
+| `src/template/topo.js` | Block-map engine (`window.UTopo`): draws `window.TOPO`, zoom, pan, labels, selection |
+| `src/guides/<slug>/topo.js`, `src/hub/topo.js` | Each page's block map: boxes, arrows and their cited panel text |
 | `src/guides/<slug>/body*.html` | Page text, cards, tables, SVG diagrams |
 | `src/guides/<slug>/data.js` | `window.PAGE`: waveform scenarios, filters, page widgets |
 | `src/guides/fdi/standalone.html` | The FDI page as one document (own CSS and engine copy) |
@@ -120,11 +131,11 @@ Traps: tables come out scrambled (Table 5-10 on p.197 extracted as `12 3 / 85 / 
 
 | Item | Repository (this folder) | Online copies |
 | --- | --- | --- |
-| Source | `src/`, built by `tools/build.py` | Built from the same sources before the repo existed |
-| Links | Relative (`fdi.html`, `../index.html`) | Absolute claude.ai artifact URLs; hub opens guides in new tabs |
+| Source | `src/`, built by `tools/build.py` | The same sources, built with `python tools/build.py --publish DIR` |
+| Links | Relative (`fdi.html`, `../index.html`) | Absolute claude.ai artifact URLs from `series.json` |
 | Audience | Anyone who downloads the repository | The owner only (private claude.ai artifacts) |
-| FDI navigation bar | Present | Missing: the session that pushed the repo was not allowed to edit that artifact |
-| Publishing | A Git push (after PR merge) | claude.ai artifact tools: `get_artifact`, then `publish_files` with `slug` and `base_version` |
+| State | Version 2.0.0 on the PR branch | Republished from the PR branch on 30 November 2026, all twelve pages including FDI (FDI had been stuck on its first version until then) |
+| Publishing | A Git push (after PR merge) | claude.ai artifact tools: `get_artifact` for the live version, then `publish_files` with `slug`, `base_version` and the built file as `index.html` |
 
 | Page | Artifact URL | Slug |
 | --- | --- | --- |
@@ -141,7 +152,7 @@ Traps: tables come out scrambled (Table 5-10 on p.197 extracted as `12 3 / 85 / 
 | Retimers & Compliance | https://claude.ai/artifact/2QTGRv6CUpsbHnJK8L6hiL | `0b5f6eb0-bdad-4e50-ac05-5797190fe155` |
 | Electrical & UCIe-3D | https://claude.ai/artifact/VSX4ykV8mGfRPiECEH7BGh | `e65001d5-2d0e-48da-97bc-bdb3cae30046` |
 
-To republish an online copy from the repo: build, then in the output rewrite `href="<slug>.html"` and `href="guides/<slug>.html"` to the artifact URL above and `href="../index.html"` to the hub URL, and publish that file. The two editions do not sync automatically. If you update only one, say so.
+To republish: run `python tools/build.py --publish /some/dir` (outside the repo; the artifact tools may refuse `/tmp`), then publish each file to its slug above. The rewrite of links to the online URLs is done by the build. The two editions do not sync automatically. If you update only one, say so.
 
 ## 8. Validation: what is proven and what to run
 
@@ -155,6 +166,11 @@ To republish an online copy from the repo: build, then in the output rewrite `hr
 | Post-merge audit, 16 November 2026 | On `main` at `fa6d19f`: both checks passed and all 12 pages loaded in headless Chromium with no script errors and no overflow at 390 px. After the FDI quiz change: both checks passed; quiz toggle and layout checked at 1280 px and 390 px | Other browsers |
 | CI workflow, 16 November 2026 | First run on PR #2 completed with success | Anything beyond the two scripted checks |
 | Table 5-10 cross-check, 16 November 2026 | Extracted text re-read; the reading (12 GT/s ≤ 3 mm, 8 ≤ 5, 4 ≤ 10) is consistent with the pattern of Table 5-11 | Still not confirmed against the rendered PDF page |
+
+| Terminal desk, 30 November 2026 | Both checks passed (12 pages, 361 links). Headless Chromium from `file://`: all 12 pages with no script errors and no horizontal overflow at 390, 1280 and 1440 px. Every block map screenshotted at 1600 px and reviewed for overlapping labels. Clicked through: selecting a map box fills the context panel, `#hash` routing, `MAP`, `]`, a guide code (`LTSM`) loading another page, the waveform viewer inside its tab | Firefox, Safari, touch devices, screen readers. The light desk was looked at on the hub, RDI and Sideband only |
+| Online copies, 30 November 2026 | All twelve republished with `publish_files` from `build.py --publish` output of the PR branch; link rewriting checked in the output | That the online copies render the same as the repo pages (not re-opened after publishing) |
+| Second design pass, 2 December 2026 | Both checks passed (12 pages, 361 links). Headless Chromium: all 12 pages with no script errors or horizontal overflow at 390, 1280, 1440 and 1920 px; every section has a panel header (TOP SPEC on all but the 5 sections that cite no §). Screenshots reviewed at 1920 px (inspector beside the map), 1440 px (inspector below, selection in the context panel), 390 px (bottom sheet) and the light desk. Checked after the DOM move: signal filter chips, waveform Next, quiz answers, rule-card selection | Firefox, Safari, touch devices, screen readers |
+| Block-map facts, 30 November 2026 | Taken from each guide's verified text; section and page numbers spot-checked against the extracted spec (for example SBINIT p.133, Table 3-7 p.85–86, MSI terminating the UiRB walk p.519) | A full independent review of every map citation |
 
 The browser checks used Playwright outside the repository; there is no automated browser harness in the repo yet.
 
@@ -188,15 +204,17 @@ Branch `feat/ucie-field-guides` (PR #1), oldest first. Hashes change on rebase, 
 3. `docs: add project index to root README`
 4. `docs(ucie-field-guides): sync handoff after PR #1 merge`
 
+30 November 2026, branch `feat/ucie-field-guides-terminal` (rebased on `main` at `9daff47`): the terminal-desk remake, version 2.0.0. Commit subjects are in `git log`.
+
 Commits are authored as `Claude <noreply@anthropic.com>` with `Co-Authored-By` and `Claude-Session` trailers. Rewrite authorship to the owner's identity only if they ask, using the identity they choose.
 
 ## 11. Known gaps and unselected future work
 
-No work is currently assigned beyond merging the follow-up PR. The items below are possible future tasks, not permission to do them:
+No work is currently assigned beyond reviewing and merging the terminal-desk PR. The items below are possible future tasks, not permission to do them:
 
-- The online FDI artifact is behind the repo: it lacks the navigation bar and the quiz, and the session that made those changes could not edit it. The online hub says so in its "Interview prep" card (updated 16 November 2026).
+- Another session's branch `axi-field-guides` (AXI guides with a similar terminal look) is unmerged on GitHub. It is not part of this folder; do not change it from here.
+- The merged branches `feat/ucie-field-guides` and `chore/ucie-field-guides-post-merge-followups` still exist on GitHub; the owner can delete them.
 - Confirm Table 5-10 (p.197) against the rendered PDF page (text cross-check done, see section 8).
-- The merged branch `feat/ucie-field-guides` still exists on GitHub; the owner can delete it.
 - An optional `tools/browser_check.py` (Playwright, dev-only) for console errors, 390 px overflow and label truncation.
 - Self-hosted IBM Plex fonts (SIL OFL) for an identical offline look.
 - More rule cards in the leaner guides; the uncovered areas in section 4; a glossary, per-layer cheat sheets, a combined quiz.
@@ -207,7 +225,8 @@ No work is currently assigned beyond merging the follow-up PR. The items below a
 - Every waveform row needs exactly `n` entries. Columns in `gaps` hide their content.
 - Long `<code>` and wide grid children caused sideways scrolling at 390 px; fixed globally in `extra.css`. Put wide tables in `.tbl-wrap`.
 - `style.css` is injected inside `<style>`; never put `<style>` tags in it.
-- SVG labels overlapped arrows several times; always look at a screenshot.
+- SVG labels overlapped arrows several times; always look at a screenshot. Block-map labels are not wrapped or clipped: size the boxes and channels from the character counts in docs/ARCHITECTURE.md section 5.
+- The block-map host was first `id="topo"`, which clashed with the Retimers guide's `#topo` section; it is now `#tmap`. Section ids share one namespace with the desk's ids.
 - A derived interval was once wrong in a draft; recompute every derived number and tag it `Derived`.
 - Keep the scope a spec sentence gives (for example sideband redundancy exists on Advanced Package only).
 

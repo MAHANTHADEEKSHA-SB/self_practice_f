@@ -6,7 +6,7 @@
 <title>UCIe RDI Field Guide</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&family=IBM+Plex+Sans+Condensed:wght@500;600&family=IBM+Plex+Sans:ital,wght@0,400;0,500;0,600;1,400&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500;600;700&family=IBM+Plex+Sans+Condensed:wght@500;600&family=IBM+Plex+Sans:ital,wght@0,400;0,500;0,600;1,400&display=swap" rel="stylesheet">
 
 <style>
 /* Layout idea: a lab notebook for one interface. Theory sections read top to bottom; the
@@ -277,13 +277,348 @@ figcaption .ref { display: block; margin-top: 6px; }
 .flow p { margin: 0; font-size: 15px; }
 .grid > *, .twocol > *, .whys > *, .mini > * { min-width: 0; }
 code { overflow-wrap: anywhere; }
+/* ==========================================================================
+   UCIe spec terminal: desk layout shared by the hub and every guide.
+   Grid: command bar and tabs across the top; function directory (left),
+   page (centre) and context / interpretation panel (right).
+   Colour meaning is fixed across pages and diagrams:
+     amber  = command / control / request      (--lp)
+     cyan   = data / access                    (--pl)
+     dotted = return path (status, completion, cancel)
+     violet dashed = management / sideband / dependency (--sb)
+   ========================================================================== */
+body.term {
+  --bg: #0b0d10; --surface: #11151a; --surface2: #161b21; --ink: #d8dde3; --muted: #8b95a0; --line: #252c35;
+  --lp: #f0a23b; --pl: #4fc4de; --sb: #ab8ef5; --bad: #f27474; --ok: #62d394;
+  --hl: rgba(240, 162, 59, 0.10); --hlc: rgba(79, 196, 222, 0.12); --code: #1a2028;
+  --font-display: "IBM Plex Mono", ui-monospace, "SFMono-Regular", Menlo, monospace;
+  --font-body: "IBM Plex Mono", ui-monospace, "SFMono-Regular", Menlo, monospace;
+  --tbar-h: 96px; --toc-h: 44px; --dir-w: 236px; --ctx-w: 296px;
+  color-scheme: dark;
+  margin: 0; background: var(--bg); color: var(--ink); font-family: var(--font-body);
+  font-size: 14.5px; line-height: 1.65;
+  display: grid; grid-template-columns: var(--dir-w) minmax(0, 1fr) var(--ctx-w);
+  grid-template-rows: auto auto auto 1fr auto; min-height: 100vh;
+}
+html[data-desk="light"] body.term {
+  --bg: #f3f0e8; --surface: #fbfaf6; --surface2: #f0ece2; --ink: #1c2229; --muted: #5d6670; --line: #d8d2c4;
+  --lp: #a85a07; --pl: #0b7590; --sb: #6a4cc0; --bad: #b3261e; --ok: #1f7a46;
+  --hl: rgba(168, 90, 7, 0.09); --hlc: rgba(11, 117, 144, 0.10); --code: #ebe6da;
+  color-scheme: light;
+}
+html { scroll-padding-top: calc(var(--tbar-h, 96px) + var(--toc-h, 44px) + 12px); }
+
+/* ---- grid placement ---- */
+body.term > .tbar { grid-column: 1 / -1; grid-row: 1; position: sticky; top: 0; z-index: 30; }
+body.term > nav.toc { grid-column: 1 / -1; grid-row: 2; position: sticky; top: var(--tbar-h); z-index: 29; }
+body.term > header.top { grid-column: 2; grid-row: 3; min-width: 0; }
+body.term > main { grid-column: 2; grid-row: 4; min-width: 0; }
+body.term > footer { grid-column: 2; grid-row: 5; min-width: 0; }
+body.term > .tdir { grid-column: 1; grid-row: 3 / 6; border-right: 1px solid var(--line); background: var(--bg); min-width: 0; }
+body.term > .tctx { grid-column: 3; grid-row: 3 / 6; border-left: 1px solid var(--line); background: var(--bg); min-width: 0; }
+.tdir-in, .tctx-in { position: sticky; top: calc(var(--tbar-h) + var(--toc-h)); max-height: calc(100vh - var(--tbar-h) - var(--toc-h)); overflow-y: auto; scrollbar-width: thin; }
+body.term .wrap { max-width: 1080px; padding: 0 28px; }
+
+/* ---- command bar ---- */
+.tbar { background: var(--bg); border-bottom: 1px solid var(--line); }
+.tb1 { display: flex; align-items: stretch; gap: 14px; padding: 12px 20px 8px; flex-wrap: wrap; }
+.brand { display: flex; align-items: baseline; gap: 10px; text-decoration: none; white-space: nowrap; align-self: center; }
+.brand b { color: var(--lp); font-size: 26px; letter-spacing: 0.05em; font-weight: 700; }
+.brand span { color: var(--lp); opacity: 0.8; font-size: 12.5px; letter-spacing: 0.08em; }
+.fn { flex: 1 1 360px; display: flex; gap: 12px; min-width: 0; }
+.fn label { color: var(--lp); font-size: 13px; font-weight: 600; letter-spacing: 0.08em; display: flex; align-items: center; white-space: nowrap; cursor: text; }
+.fn input { flex: 1; min-width: 0; background: var(--surface); border: 1px solid var(--line); color: var(--pl); font: inherit; font-size: 15px; font-weight: 600; padding: 8px 12px; letter-spacing: 0.06em; text-transform: uppercase; }
+.fn input::placeholder { color: var(--muted); opacity: 0.9; font-weight: 400; letter-spacing: 0.06em; }
+.fn input:focus { outline: none; border-color: var(--lp); }
+.fn button { background: transparent; border: 1px solid var(--line); color: var(--lp); font: inherit; font-size: 13px; font-weight: 600; letter-spacing: 0.08em; padding: 0 16px; cursor: pointer; }
+.fn button:hover { background: var(--hl); border-color: var(--lp); }
+.tbtn { background: transparent; border: 1px solid var(--line); color: var(--lp); font: inherit; font-size: 12.5px; letter-spacing: 0.08em; padding: 7px 14px; cursor: pointer; white-space: nowrap; }
+.tbtn:hover { border-color: var(--lp); color: var(--lp); }
+.tbtn[aria-pressed="true"] { border-color: var(--lp); color: var(--lp); background: var(--hl); }
+.tbtn.ctxbtn { display: none; }
+.tb2 { display: flex; flex-wrap: wrap; gap: 4px 22px; padding: 0 20px 10px; font-size: 12px; letter-spacing: 0.04em; text-transform: uppercase; }
+.tb2 span { color: var(--ink); white-space: nowrap; }
+.tb2 i { font-style: normal; color: var(--lp); margin-right: 6px; }
+.tb2 .ok { color: var(--ok); }
+.tb2 .warn { color: var(--lp); }
+.fn-msg { position: absolute; right: 20px; top: 100%; margin-top: 4px; font-size: 12px; letter-spacing: 0.05em; padding: 4px 10px; background: var(--surface); border: 1px solid var(--line); color: var(--bad); pointer-events: none; }
+.fn-msg:empty { display: none; }
+.fn-msg.good { color: var(--ok); }
+.help { position: absolute; left: 20px; right: 20px; top: 100%; margin-top: 4px; background: var(--surface); border: 1px solid var(--lp); padding: 14px 18px; font-size: 13px; max-width: 760px; z-index: 40; box-shadow: 0 12px 30px rgba(0, 0, 0, 0.35); }
+.help h4 { margin: 0 0 8px; color: var(--lp); font-size: 12px; letter-spacing: 0.1em; }
+.help dl { display: grid; grid-template-columns: max-content 1fr; gap: 4px 16px; margin: 0; }
+.help dt { color: var(--lp); }
+.help dd { margin: 0; color: var(--muted); }
+.tbar { position: sticky; }
+
+/* ---- section tabs (the old table of contents) ---- */
+body.term nav.toc { background: var(--bg); border-bottom: 1px solid var(--line); }
+body.term nav.toc .wrap { max-width: none; padding: 0 12px 0 20px; gap: 2px; scrollbar-width: thin; }
+body.term nav.toc a { font-size: 12.5px; letter-spacing: 0.05em; text-transform: uppercase; color: var(--muted); border-radius: 0; padding: 11px 12px 9px; border-bottom: 2px solid transparent; }
+body.term nav.toc a b { color: var(--lp); font-weight: 500; margin-right: 6px; }
+body.term nav.toc a:hover { background: transparent; color: var(--ink); }
+body.term nav.toc a[aria-current="true"] { color: var(--lp); border-bottom-color: var(--lp); }
+body.term nav.toc a.read::after { content: ""; display: inline-block; width: 5px; height: 5px; background: var(--ok); margin-left: 7px; vertical-align: 2px; }
+
+/* ---- tabbed mode: one section at a time ---- */
+body.term.tabbed main > section:not(.on) { display: none; }
+body.term.tabbed main > section { min-height: 50vh; padding-bottom: 24px; }
+.tnext { display: none; justify-content: space-between; gap: 12px; margin-top: 30px; padding-top: 14px; border-top: 1px solid var(--line); flex-wrap: wrap; }
+body.term.tabbed .tnext { display: flex; }
+.tnext a { color: var(--muted); text-decoration: none; font-size: 12.5px; letter-spacing: 0.05em; text-transform: uppercase; border: 1px solid var(--line); padding: 8px 12px; }
+.tnext a:hover { color: var(--lp); border-color: var(--lp); }
+.tnext a b { color: var(--lp); font-weight: 500; }
+
+/* ---- function directory ---- */
+.ph { font-size: 12px; letter-spacing: 0.12em; color: var(--lp); padding: 16px 18px 12px; border-bottom: 1px solid var(--line); display: flex; justify-content: space-between; align-items: center; gap: 8px; text-transform: uppercase; }
+.tdir a.di { display: grid; grid-template-columns: 30px 1fr auto; gap: 0 10px; padding: 11px 16px 11px 14px; text-decoration: none; color: var(--ink); border-bottom: 1px solid var(--line); border-left: 3px solid transparent; }
+.tdir a.di:hover { background: var(--surface); }
+.tdir a.di .dn { color: var(--muted); font-size: 12px; grid-row: 1 / 3; padding-top: 2px; }
+.tdir a.di .dc { font-weight: 600; letter-spacing: 0.06em; font-size: 14.5px; }
+.tdir a.di .dl { grid-column: 2; color: var(--muted); font-size: 11.5px; line-height: 1.45; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.tdir a.di .dp { grid-column: 3; grid-row: 1; font-size: 11px; color: var(--ok); }
+.tdir a.di[aria-current="page"] { background: var(--hl); border-left-color: var(--lp); }
+.tdir a.di[aria-current="page"] .dc { color: var(--lp); }
+.tdir .dsep { padding: 10px 16px 6px; font-size: 11px; letter-spacing: 0.12em; color: var(--muted); text-transform: uppercase; }
+
+/* ---- context / interpretation panel ---- */
+.tctx .blk { padding: 14px 18px 16px; border-bottom: 1px solid var(--line); }
+.tctx h4 { margin: 0 0 8px; font-size: 12px; letter-spacing: 0.12em; color: var(--lp); font-weight: 500; text-transform: uppercase; }
+.tctx p { margin: 0; font-size: 13.5px; line-height: 1.6; max-width: none; }
+.tctx .code { color: var(--pl); font-weight: 700; font-size: 15.5px; letter-spacing: 0.06em; margin-bottom: 8px; }
+.kv { display: grid; grid-template-columns: max-content minmax(0, 1fr); margin: 12px 0 0; font-size: 12px; letter-spacing: 0.04em; }
+.kv dt, .kv dd { padding: 7px 0; border-top: 1px solid var(--line); margin: 0; text-transform: uppercase; }
+.kv dt { color: var(--muted); padding-right: 12px; }
+.kv dd { color: var(--lp); text-align: right; overflow-wrap: anywhere; }
+.kv dd.ok { color: var(--ok); }
+.kv dd.no { color: var(--muted); }
+.ckey { display: grid; gap: 7px; font-size: 12.5px; color: var(--muted); }
+.ckey span { display: flex; align-items: center; gap: 10px; }
+.ckey svg { flex: none; }
+.stags { display: grid; grid-template-columns: max-content 1fr; gap: 8px 12px; font-size: 12.5px; color: var(--muted); align-items: center; }
+#ctx-close { display: none; background: transparent; border: 1px solid var(--line); color: var(--ink); font: inherit; padding: 2px 9px; cursor: pointer; }
+
+/* selection (context panel) and the component inspector share one look */
+.csel { background: var(--surface); border-left: 3px solid var(--lp) !important; }
+.csel[hidden] { display: none; }
+.ti-top { display: flex; justify-content: space-between; align-items: center; gap: 8px; margin-bottom: 8px; }
+.ti-top .tbtn { padding: 1px 8px; color: var(--ink); }
+.ty { display: inline-block; font-size: 11px; letter-spacing: 0.08em; padding: 1px 7px; border: 1px solid currentColor; text-transform: uppercase; }
+.ty.t-cmd { color: var(--lp); } .ty.t-data { color: var(--pl); } .ty.t-ret { color: var(--pl); border-style: dotted; } .ty.t-mgmt { color: var(--sb); border-style: dashed; } .ty.t-node { color: var(--ink); } .ty.t-rule { color: var(--lp); } .ty.t-sig { color: var(--pl); }
+.ti-h { font-size: 12.5px; font-weight: 600; letter-spacing: 0.12em; color: var(--lp); text-transform: uppercase; margin-bottom: 10px; }
+.ti-path { color: var(--pl); font-size: 18px; font-weight: 700; line-height: 1.35; margin: 0 0 6px; overflow-wrap: anywhere; max-width: none; }
+.ti-path i { font-style: normal; color: var(--muted); font-weight: 400; }
+.ti-sub { color: var(--muted); font-size: 12.5px; margin: 0 0 10px; max-width: none; }
+.ti-code { border: 1px solid var(--line); background: var(--bg); padding: 9px 12px; margin: 4px 0 12px; font-size: 13px; line-height: 1.6; }
+.ti-code div { display: grid; grid-template-columns: 6ch 2ch minmax(0, 1fr); }
+.ti-code .k { color: var(--pl); font-weight: 600; }
+.ti-code .q { color: var(--muted); }
+.ti-code .v { color: var(--ink); overflow-wrap: anywhere; }
+.ti-what { font-size: 13.5px; line-height: 1.6; margin: 0 0 6px; max-width: none; }
+.ti-rows p { margin: 0; padding: 9px 0; border-top: 1px solid var(--line); font-size: 13px; line-height: 1.55; max-width: none; }
+.ti-rows p:last-child { border-bottom: 1px solid var(--line); }
+.ti-rows b { color: var(--lp); font-weight: 700; }
+.csel .sl, .tinsp .sl { font-size: 11px; letter-spacing: 0.1em; color: var(--muted); margin: 12px 0 4px; text-transform: uppercase; }
+.csel ul, .tinsp ul { margin: 0; padding-left: 16px; font-size: 13px; line-height: 1.55; }
+.csel .src, .tinsp .src { margin-top: 10px; font-size: 12px; }
+.rel { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 6px; }
+.rel button, .csel .go, .tinsp .go { background: transparent; border: 1px dashed var(--muted); color: var(--ink); font: inherit; font-size: 11.5px; padding: 4px 8px; cursor: pointer; text-decoration: none; text-align: left; }
+.rel button:hover, .csel .go:hover, .tinsp .go:hover { border-color: var(--lp); color: var(--lp); }
+.csel .go, .tinsp .go { display: inline-block; margin-top: 12px; color: var(--lp); border: 1px solid var(--lp); letter-spacing: 0.06em; text-transform: uppercase; }
+.acts { display: flex; flex-wrap: wrap; gap: 8px; }
+/* inspector beside the block map */
+body.term main { container: deskmain / inline-size; }
+.tpgrid { display: grid; grid-template-columns: minmax(0, 1fr); gap: 16px; align-items: start; }
+@container deskmain (min-width: 1080px) { .tpgrid { grid-template-columns: minmax(0, 1fr) 330px; } .tinsp { position: sticky; top: calc(var(--tbar-h) + var(--toc-h) + 16px); max-height: calc(100vh - var(--tbar-h) - var(--toc-h) - 32px); overflow-y: auto; } }
+.tinsp { border: 1px solid var(--line); background: var(--surface); padding: 16px 18px 18px; min-width: 0; scrollbar-width: thin; }
+.tinsp[hidden] { display: none; }
+.ti-list { display: grid; margin-top: 6px; border-top: 1px solid var(--line); }
+.ti-list button { display: grid; gap: 1px; text-align: left; background: transparent; border: 0; border-bottom: 1px solid var(--line); border-left: 3px solid transparent; color: var(--ink); font: inherit; padding: 8px 10px; cursor: pointer; }
+.ti-list button b { color: var(--ink); font-size: 13.5px; font-weight: 600; }
+.ti-list button span { color: var(--muted); font-size: 12px; }
+.ti-list button:hover, .ti-list button:focus-visible { border-left-color: var(--lp); background: var(--hl); outline: none; }
+.ti-list button:hover b { color: var(--lp); }
+
+/* ---- page content restyle ---- */
+body.term header.top { background: transparent; border-bottom: 0; }
+/* in tab mode the introduction shows only on the first reading tab: the label above
+   each panel and the context strip already name the guide */
+body.term.tabbed:not(.intro) > header.top { display: none; }
+body.term header.top > .wrap.hero { max-width: none; margin: 22px 24px 0; padding: 20px 22px; border: 1px solid var(--line); gap: 10px; }
+body.term main > section { padding: 22px 0 0; border-bottom: 0; }
+body.term main > section > .wrap { max-width: none; margin: 0 24px; padding: 0; border: 1px solid var(--line); }
+body.term:not(.tabbed) main > section:last-child { padding-bottom: 24px; }
+.shead { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 10px 28px; padding: 18px 22px 16px; border-bottom: 1px solid var(--line); }
+.sh-l { color: var(--lp); font-size: 12.5px; font-weight: 600; letter-spacing: 0.12em; text-transform: uppercase; margin-bottom: 8px; }
+body.term .shead h2 { margin: 0; font-size: clamp(22px, 2.25vw, 32px); font-weight: 700; line-height: 1.25; letter-spacing: 0; }
+body.term .shead .sub { margin: 10px 0 0; color: color-mix(in srgb, var(--ink) 80%, var(--bg)); font-size: 14.5px; max-width: 92ch; }
+.sh-r { align-self: start; border: 1px solid var(--line); padding: 8px 12px; font-size: 12px; letter-spacing: 0.06em; text-transform: uppercase; color: var(--muted); display: grid; gap: 2px; max-width: 220px; }
+.sh-r b { color: var(--ink); font-weight: 500; text-transform: none; letter-spacing: 0.02em; }
+.sbody { padding: 20px 22px 22px; }
+.sbody > :first-child { margin-top: 0; }
+body.term .eyebrow { color: var(--lp); letter-spacing: 0.12em; font-size: 11.5px; }
+body.term h1 { color: var(--lp); font-size: clamp(24px, 2.6vw, 34px); font-weight: 600; letter-spacing: 0.01em; }
+body.term h2 { color: var(--lp); font-size: clamp(20px, 2vw, 26px); font-weight: 600; }
+body.term h3 { color: var(--pl); font-size: 16px; font-weight: 700; }
+body.term .lede { font-size: 14.5px; color: var(--muted); max-width: 78ch; }
+body.term .sub, body.term p { max-width: 80ch; }
+body.term a { color: var(--pl); }
+body.term code { border-radius: 2px; font-size: 0.92em; }
+body.term .card, body.term figure, body.term .tbl-wrap, body.term .viewer, body.term .wcard, body.term .callout, body.term pre,
+body.term #quiz details, body.term .stage div, body.term .mini .card { border-radius: 0; }
+body.term .card { background: var(--surface); }
+body.term .callout { border-left: 3px solid var(--lp); background: var(--surface); }
+body.term .callout b, body.term .callout strong { color: var(--ink); }
+body.term .tagline { color: var(--lp); text-transform: uppercase; letter-spacing: 0.08em; font-size: 11.5px; }
+body.term th { letter-spacing: 0.08em; }
+body.term .chip { font-family: var(--font-body); border-radius: 0; border-style: dashed; font-size: 12px; text-transform: uppercase; letter-spacing: 0.05em; padding: 5px 10px; }
+body.term .chip[aria-pressed="true"] { background: var(--lp); border-color: var(--lp); color: var(--bg); }
+body.term .btn { font-family: var(--font-body); border-radius: 0; font-size: 12.5px; letter-spacing: 0.05em; text-transform: uppercase; }
+body.term .btn.primary { background: var(--lp); border-color: var(--lp); color: var(--bg); }
+body.term .tab { font-family: var(--font-body); border-radius: 0; font-size: 12.5px; text-transform: uppercase; letter-spacing: 0.04em; }
+body.term .tab[aria-selected="true"] { color: var(--lp); box-shadow: inset 0 2px 0 var(--lp); }
+body.term .dot { border-radius: 0; }
+body.term .dot[aria-current="step"] { background: var(--lp); border-color: var(--lp); color: var(--bg); }
+body.term .kind, body.term .lvl { border-radius: 0; }
+body.term .wcard .rule { border-radius: 0; }
+body.term .wcard .ex { border-radius: 0; }
+body.term .wcard { cursor: pointer; }
+body.term .wcard.picked { border-color: var(--lp); box-shadow: inset 3px 0 0 var(--lp); }
+body.term #sigbody tr { cursor: pointer; }
+@media (max-width: 640px) { body.term .tbl-wrap table:has(th:nth-child(4)) { min-width: 680px; } }
+body.term #sigbody tr.picked td { background: var(--hl); }
+body.term footer { font-size: 12px; }
+body.term .series { display: none; }
+body.term .legend { font-size: 12px; }
+
+/* ---- interactive block diagram ---- */
+.topo { border: 1px solid var(--line); background: var(--surface); }
+.tp-head { padding: 14px 16px 10px; border-bottom: 1px solid var(--line); }
+.tp-title { color: var(--pl); font-size: 16px; letter-spacing: 0.01em; }
+.tp-title b { font-weight: 700; }
+.tp-sub { color: var(--muted); font-size: 12.5px; margin-top: 4px; }
+.tp-bar { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; padding: 10px 16px; border-bottom: 1px solid var(--line); }
+.tp-bar button { background: transparent; border: 1px solid var(--line); color: var(--ink); font: inherit; font-size: 12.5px; padding: 5px 11px; cursor: pointer; min-width: 36px; letter-spacing: 0.05em; }
+.tp-bar button:hover { border-color: var(--lp); color: var(--lp); }
+.tp-bar button[aria-pressed="true"] { border-color: var(--lp); color: var(--lp); }
+.tp-bar .zl { color: var(--muted); font-size: 11.5px; margin-left: 6px; }
+.tp-leg { display: flex; flex-wrap: wrap; gap: 6px 20px; padding: 10px 16px; border-bottom: 1px solid var(--line); font-size: 12px; color: var(--ink); }
+.tp-leg span { display: inline-flex; align-items: center; gap: 8px; }
+.tp-hint { text-align: right; padding: 6px 16px; font-size: 11.5px; color: var(--muted); border-bottom: 1px solid var(--line); }
+.tp-canvas { overflow: auto; background: var(--bg); background-image: radial-gradient(color-mix(in srgb, var(--line) 70%, transparent) 1px, transparent 1px); background-size: 22px 22px; cursor: grab; max-height: 78vh; overscroll-behavior: contain; }
+.tp-canvas.drag { cursor: grabbing; user-select: none; }
+.tp-canvas[hidden] { display: none; }
+.tp-canvas svg { display: block; }
+.topo.nolab .te-lab { display: none; }
+/* nodes */
+.tn { cursor: pointer; }
+.tn .bx { fill: var(--surface); stroke: var(--muted); stroke-width: 1.3; }
+.tn.k-focus .bx { stroke: var(--lp); stroke-width: 2.2; fill: color-mix(in srgb, var(--lp) 7%, var(--surface)); }
+.tn.k-iface .bx { stroke: var(--pl); stroke-width: 1.6; }
+.tn.k-remote .bx { stroke-dasharray: 6 4; }
+.tn.k-group .bx { fill: none; stroke: var(--line); stroke-width: 1.3; stroke-dasharray: 5 4; }
+.tn.k-group { cursor: default; }
+.tn.k-group.info { cursor: pointer; }
+.tn .lb { font-family: var(--font-mono); font-size: 17px; font-weight: 600; fill: var(--pl); text-anchor: middle; }
+.tn.k-focus .lb { fill: var(--lp); }
+.tn.k-group .lb { font-size: 13px; font-weight: 500; fill: var(--muted); text-anchor: start; letter-spacing: 0.08em; }
+.tn .sb { font-family: var(--font-mono); font-size: 13px; fill: var(--ink); text-anchor: middle; opacity: 0.85; }
+.tn .tg rect { fill: var(--bg); stroke: var(--muted); stroke-width: 1; }
+.tn .tg text { font-family: var(--font-mono); font-size: 11px; font-weight: 600; fill: var(--ink); letter-spacing: 0.06em; }
+.tn:hover .bx, .tn:focus .bx { stroke: var(--lp); }
+.tn:focus { outline: none; }
+.tn.sel .bx { stroke: var(--lp); stroke-width: 2.6; }
+/* edges */
+.te { cursor: pointer; }
+.te .hit { stroke: transparent; stroke-width: 14; fill: none; }
+.te .ln { fill: none; stroke-width: 2.2; }
+.te.t-cmd .ln { stroke: var(--lp); }
+.te.t-data .ln { stroke: var(--pl); }
+.te.t-ret .ln { stroke: var(--pl); stroke-dasharray: 2 5; stroke-linecap: round; stroke-width: 2.4; }
+.te.t-mgmt .ln { stroke: var(--sb); stroke-dasharray: 8 5; stroke-width: 1.8; }
+.te:hover .ln, .te:focus .ln, .te.sel .ln { stroke-width: 3.4; }
+.te:focus { outline: none; }
+.te-lab rect { fill: var(--surface); stroke: var(--line); stroke-width: 1; }
+.te-lab text { font-family: var(--font-mono); font-size: 13px; font-weight: 500; fill: var(--ink); text-anchor: middle; }
+.te.sel .te-lab rect, .te:hover .te-lab rect { stroke: var(--lp); }
+.topo.picking .tn:not(.near):not(.sel):not(.k-group), .topo.picking .te:not(.near):not(.sel) { opacity: 0.32; }
+.mk-cmd { fill: var(--lp); } .mk-data, .mk-ret { fill: var(--pl); } .mk-mgmt { fill: var(--sb); }
+
+/* hub cards in the terminal */
+body.term .gcard .ch { color: var(--lp); }
+body.term .gcard .go { color: var(--lp); }
+
+/* ---- narrow screens: one column, directory as a strip, context as a sheet ---- */
+@media (max-width: 1320px) {
+  body.term { --ctx-w: 262px; --dir-w: 188px; }
+  body.term main > section > .wrap { margin: 0 18px; }
+  body.term header.top > .wrap.hero { margin: 18px 18px 0; }
+}
+@media (max-width: 980px) {
+  body.term { grid-template-columns: minmax(0, 1fr); grid-template-rows: auto auto auto auto auto auto; }
+  body.term > .tdir { grid-column: 1; grid-row: 3; border-right: 0; border-bottom: 1px solid var(--line); }
+  body.term > header.top { grid-column: 1; grid-row: 4; }
+  body.term > main { grid-column: 1; grid-row: 5; }
+  body.term > footer { grid-column: 1; grid-row: 6; }
+  .tdir-in { position: static; max-height: none; display: flex; overflow-x: auto; overflow-y: hidden; }
+  .tdir .ph, .tdir .dsep { display: none; }
+  .tdir a.di { display: flex; gap: 6px; align-items: baseline; border-bottom: 0; border-left: 0; border-bottom: 2px solid transparent; padding: 9px 12px; white-space: nowrap; }
+  .tdir a.di .dl, .tdir a.di .dp { display: none; }
+  .tdir a.di[aria-current="page"] { border-bottom-color: var(--lp); }
+  body.term > .tbar { position: static; }
+  body.term > nav.toc { top: 0; }
+  html { scroll-padding-top: calc(var(--toc-h, 44px) + 10px); }
+  .tb1 .tbtn { padding: 6px 8px; font-size: 11px; letter-spacing: 0.04em; }
+  .tb2 { flex-wrap: nowrap; overflow-x: auto; scrollbar-width: none; }
+  .brand b { font-size: 19px; }
+  body.term > .tctx { position: fixed; left: 0; right: 0; bottom: 0; top: auto; z-index: 50; max-height: 62vh; border-left: 0; border-top: 2px solid var(--lp); transform: translateY(105%); transition: transform 0.2s ease; box-shadow: 0 -12px 30px rgba(0, 0, 0, 0.4); }
+  body.term.ctx-open > .tctx { transform: none; }
+  .tctx-in { position: static; max-height: 62vh; }
+  #ctx-close { display: inline-block; }
+  .tbtn.ctxbtn { display: inline-block; }
+  body.term main > section { padding-top: 14px; }
+  body.term main > section > .wrap { margin: 0 10px; }
+  body.term header.top > .wrap.hero { margin: 14px 10px 0; padding: 16px 14px; }
+  .shead { grid-template-columns: minmax(0, 1fr); padding: 14px 14px 12px; }
+  .sh-r { justify-self: start; display: flex; gap: 8px; max-width: none; }
+  .sbody { padding: 14px 12px 16px; }
+  .tb1 { padding: 10px 14px 8px; gap: 8px; }
+  .tb2 { padding: 0 14px 8px; gap: 2px 14px; font-size: 11px; }
+  .brand span { display: none; }
+  .fn { order: 5; flex-basis: 100%; gap: 8px; }
+  .fn label { font-size: 12px; }
+}
+@media (prefers-reduced-motion: reduce) { body.term > .tctx { transition: none; } }
+@media print {
+  body.term { display: block; }
+  .tbar, body.term nav.toc, .tdir, .tctx, .tnext, .tp-bar, .tp-hint { display: none !important; }
+  body.term.tabbed main > section, body.term.tabbed > header.top { display: block !important; }
+}
 
 </style>
+<script>try{if(localStorage.getItem("ucie-desk")==="light")document.documentElement.setAttribute("data-desk","light")}catch(e){}</script>
 </head>
-<body>
+<body class="term" data-slug="rdi">
+<header class="tbar">
+  <div class="tb1">
+    <a class="brand" href="../index.html" title="All guides"><b>UCIe</b><span>// SPEC TERMINAL</span></a>
+    <form class="fn" id="fn" role="search" autocomplete="off">
+      <label for="fn-in">FUNCTION &gt;</label>
+      <input id="fn-in" name="fn" list="fn-list" placeholder="FDI · LTSM · MAP · 3 · HELP" spellcheck="false" autocapitalize="characters">
+      <button type="submit">GO</button>
+    </form>
+    <button type="button" class="tbtn" id="desk" aria-pressed="false">LIGHT DESK</button>
+    <button type="button" class="tbtn" id="readall" aria-pressed="false">READ ALL</button>
+    <button type="button" class="tbtn ctxbtn" id="ctx-open">CONTEXT</button>
+  </div>
+  <div class="tb2"><span><i>Context</i>UCIe 3.0 / RDI</span><span><i>CH</i>10.1</span><span><i>LP_*</i>Adapter drives</span><span><i>PL_*</i>PHY drives</span><span><i>LINKERROR</i>≥ 16 ms</span><span class="ok">Reference mode / study notes · verify at cited page</span></div>
+  <div class="fn-msg" id="fn-msg" role="status" aria-live="polite"></div>
+  <div class="help" id="help" hidden><h4>FUNCTIONS · TYPE IN THE BAR, THEN GO</h4><dl><dt>PROTO · FDI · D2D · RDI …</dt><dd>open that guide (codes as in the function directory)</dd><dt>HUB</dt><dd>all guides and the whole-stack map</dd><dt>MAP</dt><dd>the block map of this page</dd><dt>3 or S3</dt><dd>tab 3</dd><dt>WHY · RULES · LIVE · QUIZ · REFS</dt><dd>jump to that tab</dd><dt>NEXT · PREV</dt><dd>next or previous tab (keys ] and [ work too)</dd><dt>ALL · TABS</dt><dd>read every tab as one page, or go back to tabs</dd><dt>LIGHT · DARK</dt><dd>desk colours</dd><dt>RESET READ</dt><dd>clear the read marks for this page</dd><dt>/</dt><dd>focus this bar from anywhere; Esc clears it</dd></dl></div>
+  <datalist id="fn-list"><option value="PROTO">Protocol Mappings</option><option value="FDI">Flit-aware D2D Interface</option><option value="D2D">Die-to-Die Adapter</option><option value="RDI">Raw D2D Interface</option><option value="LPHY">Logical PHY</option><option value="LTSM">Link Training</option><option value="ELEC">Electrical &amp; UCIe-3D</option><option value="SB">Sideband</option><option value="MGMT">Manageability &amp; UDA</option><option value="REGS">Registers &amp; Discovery</option><option value="RTMR">Retimers &amp; Compliance</option><option value="HUB">All guides</option><option value="MAP">Block map</option><option value="HELP">Commands</option></datalist>
+</header>
 <header class="top">
   <div class="wrap hero">
-    <div class="series" id="series"><span>UCIe 3.0 Field Guides:</span><a href="../index.html"><strong>All guides</strong></a><a href="fdi.html">FDI</a><span class="here">RDI</span><a href="d2d-adapter.html">D2D Adapter</a><a href="link-training.html">Link Training</a><a href="logical-phy.html">Logical PHY</a><a href="sideband.html">Sideband</a><a href="protocol-mappings.html">Protocol Mappings</a><a href="manageability-uda.html">Manageability &amp; UDA</a><a href="registers-discovery.html">Registers &amp; Discovery</a><a href="retimers-compliance.html">Retimers &amp; Compliance</a><a href="electrical-ucie-3d.html">Electrical &amp; UCIe-3D</a></div>
+
     <div class="eyebrow">UCIe 3.0 · Chapter 10.1 and 10.3 · D2D Adapter ↔ Physical Layer</div>
     <h1>UCIe RDI Field Guide</h1>
     <p class="lede">The Raw Die-to-Die Interface is the contract between the Die-to-Die Adapter and the Physical Layer. It is the lower sibling of FDI: same naming, same handshakes, same state encodings, but one level down, where the far side of every state change is the remote PHY instead of the remote Adapter. This guide covers what RDI is for, how it ties into link training, every signal, the state rules and the reason behind each one, cycle-level scenarios, and how to verify it.</p>
@@ -314,6 +649,13 @@ code { overflow-wrap: anywhere; }
 </nav>
 
 <main>
+<section id="blockmap"><div class="wrap">
+  <h2>0 · Block map</h2>
+  <p class="sub">Every box and arrow is clickable. The inspector shows what it is, why it exists and where the spec defines it.</p>
+  <div class="tpgrid"><div id="tmap" class="topo"><p style="padding:16px">The block map needs JavaScript. The other tabs work without it.</p></div>
+  <aside class="tinsp" id="tinsp" aria-label="Component inspector" hidden></aside></div>
+</div></section>
+
 
 <!-- 1. WHY -->
 <section id="why">
@@ -1424,7 +1766,19 @@ a_reset_edge: assert property (@(posedge lclk) disable iff (!rst_n)
 <footer>
   <div class="wrap">Built from the UCIe Specification Revision 3.0, Version 1.0 (August 5, 2025): Chapter 10.1 Raw Die-to-Die Interface and Chapter 10.3 Common rules for FDI and RDI, with Chapters 1.1, 3.2, 3.5, 4.5.3, 7.1.2.2 and 10.2 for context. Section 12 lists every cited section, table and figure with its page. Companion to the UCIe FDI Field Guide.</div>
 </footer>
-
+<nav class="tdir" id="tdir" aria-label="Function directory"><div class="tdir-in"><div class="ph">Function directory</div><a class="di" data-slug="hub" href="../index.html" title="HUB · All guides · stack map"><span class="dn">00</span><span class="dc">HUB</span><span class="dp"></span><span class="dl">All guides · stack map</span></a><a class="di" data-slug="protocol-mappings" href="protocol-mappings.html" title="PROTO · Protocol Mappings"><span class="dn">01</span><span class="dc">PROTO</span><span class="dp"></span><span class="dl">Protocol Mappings</span></a><a class="di" data-slug="fdi" href="fdi.html" title="FDI · Flit-aware D2D Interface"><span class="dn">02</span><span class="dc">FDI</span><span class="dp"></span><span class="dl">Flit-aware D2D Interface</span></a><a class="di" data-slug="d2d-adapter" href="d2d-adapter.html" title="D2D · Die-to-Die Adapter"><span class="dn">03</span><span class="dc">D2D</span><span class="dp"></span><span class="dl">Die-to-Die Adapter</span></a><a class="di" data-slug="rdi" href="rdi.html" title="RDI · Raw D2D Interface" aria-current="page"><span class="dn">04</span><span class="dc">RDI</span><span class="dp"></span><span class="dl">Raw D2D Interface</span></a><a class="di" data-slug="logical-phy" href="logical-phy.html" title="LPHY · Logical PHY"><span class="dn">05</span><span class="dc">LPHY</span><span class="dp"></span><span class="dl">Logical PHY</span></a><a class="di" data-slug="link-training" href="link-training.html" title="LTSM · Link Training"><span class="dn">06</span><span class="dc">LTSM</span><span class="dp"></span><span class="dl">Link Training</span></a><a class="di" data-slug="electrical-ucie-3d" href="electrical-ucie-3d.html" title="ELEC · Electrical &amp; UCIe-3D"><span class="dn">07</span><span class="dc">ELEC</span><span class="dp"></span><span class="dl">Electrical &amp; UCIe-3D</span></a><a class="di" data-slug="sideband" href="sideband.html" title="SB · Sideband"><span class="dn">08</span><span class="dc">SB</span><span class="dp"></span><span class="dl">Sideband</span></a><a class="di" data-slug="manageability-uda" href="manageability-uda.html" title="MGMT · Manageability &amp; UDA"><span class="dn">09</span><span class="dc">MGMT</span><span class="dp"></span><span class="dl">Manageability &amp; UDA</span></a><a class="di" data-slug="registers-discovery" href="registers-discovery.html" title="REGS · Registers &amp; Discovery"><span class="dn">10</span><span class="dc">REGS</span><span class="dp"></span><span class="dl">Registers &amp; Discovery</span></a><a class="di" data-slug="retimers-compliance" href="retimers-compliance.html" title="RTMR · Retimers &amp; Compliance"><span class="dn">11</span><span class="dc">RTMR</span><span class="dp"></span><span class="dl">Retimers &amp; Compliance</span></a></div></nav>
+<aside class="tctx" aria-label="Context and interpretation"><div class="tctx-in">
+  <div class="ph">Context / interpretation <button type="button" id="ctx-close" aria-label="Close the context panel">×</button></div>
+  <div class="blk csel" id="csel" hidden></div>
+  <div class="blk"><div class="code">RDI</div><p>The interface between the D2D Adapter and the Physical Layer. Its signal list is a subset of FDI&#x27;s.</p>
+    <dl class="kv"><dt>Content</dt><dd>Reference</dd><dt>Function</dt><dd>Interface / adapter ↔ PHY</dd><dt>Chapters</dt><dd>Ch 10.1, 10.3</dd>
+    <dt>Tab</dt><dd id="kv-tab">—</dd><dt>Read status</dt><dd id="kv-status" class="no">Not read</dd><dt>Progress</dt><dd id="kv-prog">—</dd></dl></div>
+  <div class="blk"><h4>Why this block exists</h4><p>It separates link-layer IP from PHY IP so either can be swapped, and gives the PHY one standard way to report state, manage power and fail.</p></div>
+  <div class="blk"><h4>Colour key</h4><div class="ckey"><span><svg width="34" height="8" aria-hidden="true"><line x1="1" y1="4" x2="33" y2="4" stroke="var(--lp)" stroke-width="2.4"/></svg>Command / control / request</span><span><svg width="34" height="8" aria-hidden="true"><line x1="1" y1="4" x2="33" y2="4" stroke="var(--pl)" stroke-width="2.4"/></svg>Data / access</span><span><svg width="34" height="8" aria-hidden="true"><line x1="1" y1="4" x2="33" y2="4" stroke="var(--pl)" stroke-width="2.6" stroke-dasharray="2 5" stroke-linecap="round"/></svg>Return path / status / completion</span><span><svg width="34" height="8" aria-hidden="true"><line x1="1" y1="4" x2="33" y2="4" stroke="var(--sb)" stroke-width="2" stroke-dasharray="8 5"/></svg>Management / sideband / dependency</span></div>
+    <p style="margin-top:10px;font-size:12.5px;color:var(--muted)">In waveforms: amber rows are driven by the upper side (lp_*), cyan rows by the lower side (pl_*), violet rows are sideband.</p></div>
+  <div class="blk"><h4>Source tags</h4><div class="stags"><span><span class="kind spec">Spec</span></span><span>stated in the spec</span><span><span class="kind derived">Derived</span></span><span>worked out from spec values</span><span><span class="kind illus">Illustrative</span></span><span>example values</span><span><span class="kind bg">Background</span></span><span>outside UCIe</span></div></div>
+</div></aside>
+<script>window.TERM = {"slug": "rdi", "code": "RDI", "hub": "../index.html", "guides": [{"code": "PROTO", "href": "protocol-mappings.html", "aliases": ["PROTOCOL", "PROTOCOLS", "MAPPING", "PCIE", "CXL", "STREAMING"]}, {"code": "FDI", "href": "fdi.html", "aliases": ["FLIT-AWARE"]}, {"code": "D2D", "href": "d2d-adapter.html", "aliases": ["ADAPTER", "ADP", "RETRY", "CRC"]}, {"code": "RDI", "href": "rdi.html", "aliases": ["RAW"]}, {"code": "LPHY", "href": "logical-phy.html", "aliases": ["LOGICAL", "PHY", "LANES", "REPAIR"]}, {"code": "LTSM", "href": "link-training.html", "aliases": ["TRAINING", "TRAIN", "MBTRAIN"]}, {"code": "ELEC", "href": "electrical-ucie-3d.html", "aliases": ["ELECTRICAL", "AFE", "3D", "UCIE-3D", "CLOCKING"]}, {"code": "SB", "href": "sideband.html", "aliases": ["SIDEBAND", "SIDE"]}, {"code": "MGMT", "href": "manageability-uda.html", "aliases": ["MANAGEABILITY", "MTP", "UDA", "MANAGEMENT"]}, {"code": "REGS", "href": "registers-discovery.html", "aliases": ["REGISTERS", "REG", "DVSEC", "MAILBOX", "DISCOVERY"]}, {"code": "RTMR", "href": "retimers-compliance.html", "aliases": ["RETIMER", "RETIMERS", "COMPLIANCE", "COMP", "GOLDEN"]}]};</script>
 <script>
 (function () {
   function seq(parts) { var a = []; parts.forEach(function (p) { for (var i = 0; i < p[1]; i++) a.push(p[0]); }); return a; }
@@ -1892,6 +2246,759 @@ a_reset_edge: assert property (@(posedge lclk) disable iff (!rst_n)
       b.textContent = open ? "Hide all answers" : "Show all answers";
     });
   })();
+})();
+
+</script>
+<script>
+/* Block map for the RDI guide. Facts are taken from the guide's own signal table and sections. */
+window.TOPO = {
+  title: "RDI / Adapter ↔ PHY, signal by signal",
+  sub: "Functional view of one RDI. Each arrow is a signal group; the context panel gives its rules and spec page.",
+  w: 1120, h: 540,
+  legend: { cmd: "Request / flow control", data: "Flit bytes", ret: "Status / errors (PHY → Adapter)", mgmt: "Handshakes / sideband" },
+  nodes: [
+    { id: "rdi", k: "group", label: "RDI · ONE lclk DOMAIN", x: 262, y: 26, w: 326, h: 496,
+      info: { what: "The Raw Die-to-Die Interface between the D2D Adapter and the PHY. There is one RDI state machine per link, even with four modules, and both sides run on one clock, lclk. Its signal list is a subset of FDI's.",
+        ref: "Table 10-1, p.522 · §10.1.2, p.529", go: "where" } },
+    { id: "ad", k: "block", tag: "LOCAL DIE", label: "D2D Adapter", sub: "drives lp_*", x: 30, y: 60, w: 220, h: 440,
+      info: { what: "Drives every lp_* signal on RDI. It hands the PHY finished flit bytes (header, CRC, and PDS in 68B formats) and asks the PHY for state changes.",
+        facts: ["A 256B flit is 4 beats on a 64-byte RDI.", "The Adapter ORs FDI lp_linkerror with its own fatal errors before driving RDI lp_linkerror."],
+        ref: "Table 10-1, p.522–523 · §10.3.1, p.559–561", go: "signals" } },
+    { id: "phy", k: "focus", tag: "LOCAL DIE", label: "Physical Layer", sub: "drives pl_*\nLTSM · lanes · sideband", x: 600, y: 60, w: 200, h: 440,
+      info: { what: "Drives every pl_* signal. It trains the link and moves bytes onto lanes. pl_state_sts changes only after the matching handshake with the remote PHY, or on its own for framing errors, remote requests and fatal errors.",
+        facts: ["pl_trdy is asserted only in Active, or while draining a LinkError stall.", "Received data has no backpressure: bubbles are allowed inside a flit."],
+        ref: "Table 10-1, p.522–523 · §10.1.5, p.533", go: "states" } },
+    { id: "rem", k: "remote", tag: "REMOTE DIE", label: "Remote PHY", sub: "partner die", x: 962, y: 140, w: 136, h: 280,
+      info: { what: "The PHY on the other die. RDI state changes are agreed PHY to PHY with {LinkMgmt.RDI.*} sideband messages; Adapter state changes use {LinkMgmt.Adapter*} messages instead.",
+        ref: "Table 7-8, p.275–276 · §10.1.6, p.534", go: "states" } }
+  ],
+  edges: [
+    { from: "ad", to: "phy", type: "data", y: 100, label: "lp_data · lp_valid · lp_irdy",
+      info: { t: "Transmit path: lp_data, lp_valid, lp_irdy", what: "Transmit bytes, flit byte 0 on RDI byte 0. A beat moves only in a cycle where lp_irdy, lp_valid and pl_trdy are all high.",
+        facts: ["lp_valid never drops inside a flit.", "lp_irdy may rise before lp_valid as an early hint so a gated PHY can ungate.", "The PHY ignores lp_irdy in Reset."],
+        ref: "Table 10-1, p.522 · §10.1.4, p.532", go: "signals" } },
+    { from: "phy", to: "ad", type: "cmd", y: 142, label: "pl_trdy",
+      info: { t: "pl_trdy", what: "The PHY can accept a beat. Asserted only in Active, or during a LinkError stall drain. It may drop on any cycle and no pattern is promised.",
+        ref: "Table 10-1, p.522 · §10.1.4, p.532", go: "signals" } },
+    { from: "phy", to: "ad", type: "data", y: 184, label: "pl_data · pl_valid",
+      info: { t: "Receive path: pl_data, pl_valid", what: "Received bytes. There is no backpressure on this path and bubbles are allowed inside a flit.",
+        facts: ["On RDIs wider than 256 bytes, a partial accumulation sits on the low bytes with zeros above."],
+        ref: "Table 10-1, p.522 · §10.1.4, p.532 · §10.3.1, p.562", go: "signals" } },
+    { from: "ad", to: "phy", type: "cmd", y: 226, label: "lp_state_req · lp_linkerror",
+      info: { t: "State requests: lp_state_req, lp_linkerror", what: "The Adapter's requested next state. Out of Reset, and out of a Retrain entered from Active, the PHY acts only on a NOP → Active edge. lp_linkerror takes the link down at once; the PHY stays in LinkError while it is high.",
+        facts: ["The request is held while a PM request is unresolved."],
+        ref: "Table 10-1, p.523 · Table 10-4, p.565 · §10.3.3.7, p.568", go: "states" } },
+    { from: "phy", to: "ad", type: "ret", y: 268, label: "pl_state_sts",
+      info: { t: "pl_state_sts", what: "The current RDI state. It changes only after the matching sideband handshake with the remote PHY, or on its own for framing errors, remote requests and fatal errors.",
+        ref: "Table 10-1, p.523 · §10.1.5, p.533", go: "states" } },
+    { from: "phy", to: "ad", type: "ret", y: 310, label: "pl_error · pl_cerror · pl_trainerror",
+      info: { t: "Error reporting", what: "How the PHY reports errors to the Adapter.",
+        facts: ["pl_error: framing error, pipeline-matched to the data. With pl_valid in the same cycle the Adapter discards that flit; a retrain follows.", "pl_cerror: correctable error that does not affect data, any state.", "pl_nferror: non-fatal, implementation-specific.", "pl_trainerror: fatal; status goes to LinkError and the signal holds until LinkError → Reset."],
+        ref: "Table 10-1, p.524 · §4.5.3.7.2, p.170", go: "signals" } },
+    { from: "phy", to: "ad", type: "ret", y: 352, label: "pl_inband_pres · pl_speedmode",
+      info: { t: "Link status: pl_inband_pres, pl_speedmode, pl_lnk_cfg", what: "What the PHY trained to.",
+        facts: ["pl_inband_pres rises at LINKINIT, with a pl_clk_req handshake, and stays 1 until TrainError or Reset.", "pl_speedmode (4 to 64 GT/s) and pl_lnk_cfg (total width) are meaningful only in Active or Retrain; re-read them after every retrain.", "pl_max_speedmode settles in MBINIT.PARAM and changes only in Reset."],
+        ref: "Table 10-1, p.523, p.525 · §10.1.3.2, p.531", go: "bringup" } },
+    { from: "ad", to: "phy", type: "mgmt", both: true, y: 394, label: "wake · clk · stall handshakes",
+      info: { t: "Four-phase handshakes", what: "Let either side gate its clocks without losing a state change, packet or error, and quiet the Adapter before leaving Active.",
+        facts: ["lp_wake_req / pl_wake_ack: the Adapter wakes the PHY before a state change out of a gated state and before lp_cfg.", "pl_clk_req / lp_clk_ack: the PHY wakes the Adapter for pl_inband_pres, error pulses, PM exit and pl_cfg packets.", "pl_stallreq / lp_stallack: required on every exit from Active except to LinkError."],
+        ref: "§10.1.3, p.530–531 · §10.3.2, p.563", go: "handshakes" } },
+    { from: "ad", to: "phy", type: "mgmt", both: true, y: 436, label: "lp_cfg / pl_cfg + credits",
+      info: { t: "Sideband packets on RDI: lp_cfg, pl_cfg", what: "Sideband packets between Adapter and PHY over a narrow bus (NC = 8, 16 or 32 bits), with separate credit-return pulses.",
+        facts: ["One credit = 64-bit header + 64-bit data.", "The Adapter waits for pl_wake_ack before sending on lp_cfg.", "No initial credits are returned."],
+        ref: "Table 10-1, p.526 · §7.1.3.1", go: "signals" } },
+    { from: "ad", to: "phy", type: "mgmt", both: true, y: 478, label: "mp_* / pm_* management transport",
+      info: { t: "Management transport signals", what: "Optional signals that carry Management Port Messages between the Management Port Gateway and the PHY's sideband, with their own receive queues, credits and clock handshakes, independent of RDI state.",
+        ref: "Table 10-2, p.527–529", go: "signals" } },
+    { from: "phy", to: "rem", type: "data", both: true, y: 210, label: "mainband",
+      info: { t: "Mainband lanes", what: "Flit bytes over the data lanes at the trained rate and width, which the PHY reports on pl_speedmode and pl_lnk_cfg.",
+        ref: "Table 10-1, p.525" } },
+    { from: "phy", to: "rem", type: "mgmt", both: true, y: 330, label: "sideband\n{LinkMgmt.RDI.*}",
+      info: { t: "RDI state messages over sideband", what: "Every RDI state change is agreed PHY to PHY. For Active entry, each PHY sends Req.Active only after sampling lp_state_req = Active, answers the remote Req with Rsp.Active once it also sampled Active, and moves to Active after it has both sent and received Rsp.Active.",
+        ref: "§10.1.6, Figure 10-7, p.534 · Table 7-8, p.275–276", go: "states" } }
+  ]
+};
+
+</script>
+<script>
+/* Interactive block diagram ("block map"): boxes and typed arrows drawn from data,
+   with zoom, fit, labels, pan and click-to-inspect. Data format: docs/ARCHITECTURE.md. */
+(function () {
+  "use strict";
+  var NS = "http://www.w3.org/2000/svg";
+  var KIND_NAME = { block: "block", focus: "focus block", iface: "interface / packet", remote: "far side", group: "group" };
+  var TYPE_NAME = { cmd: "Command / control", data: "Data / access", ret: "Return path / status", mgmt: "Management / sideband" };
+  var SAMPLE = {
+    cmd: 'stroke="var(--lp)" stroke-width="2.4"',
+    data: 'stroke="var(--pl)" stroke-width="2.4"',
+    ret: 'stroke="var(--pl)" stroke-width="2.6" stroke-dasharray="2 5" stroke-linecap="round"',
+    mgmt: 'stroke="var(--sb)" stroke-width="2" stroke-dasharray="8 5"'
+  };
+  var CH = 7.9; /* approximate width of one 13 px monospace character */
+
+  function mk(tag, attrs, parent) {
+    var el = document.createElementNS(NS, tag);
+    Object.keys(attrs || {}).forEach(function (k) { el.setAttribute(k, attrs[k]); });
+    if (parent) parent.appendChild(el);
+    return el;
+  }
+  function esc(s) { return String(s).replace(/[&<>"]/g, function (c) { return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]; }); }
+  function sample(t) { return '<svg width="36" height="8" aria-hidden="true"><line x1="1" y1="4" x2="35" y2="4" ' + SAMPLE[t] + "/></svg>"; }
+  function lines(s) { return s ? String(s).split("\n") : []; }
+
+  function edgePoints(e, N) {
+    if (e.pts) return e.pts;
+    var a = N[e.from], b = N[e.to];
+    if (!a || !b) throw new Error("topo: unknown node in edge " + e.id);
+    var ox = Math.min(a.x + a.w, b.x + b.w) - Math.max(a.x, b.x);
+    var oy = Math.min(a.y + a.h, b.y + b.h) - Math.max(a.y, b.y);
+    if (ox <= 0 && oy > 0) {            /* side by side: horizontal arrow */
+      var y = e.y != null ? e.y : Math.max(a.y, b.y) + oy / 2;
+      var x1 = a.x + a.w <= b.x ? a.x + a.w : a.x, x2 = a.x + a.w <= b.x ? b.x : b.x + b.w;
+      return [[x1, y], [x2, y]];
+    }
+    if (oy <= 0 && ox > 0) {            /* stacked: vertical arrow */
+      var x = e.x != null ? e.x : Math.max(a.x, b.x) + ox / 2;
+      var y1 = a.y + a.h <= b.y ? a.y + a.h : a.y, y2 = a.y + a.h <= b.y ? b.y : b.y + b.h;
+      return [[x, y1], [x, y2]];
+    }
+    /* diagonal: elbow from the side of a to the top/bottom of b */
+    var ax = a.x + a.w <= b.x ? a.x + a.w : a.x, ay = a.y + a.h / 2;
+    var bx = b.x + b.w / 2, by = a.y < b.y ? b.y : b.y + b.h;
+    return [[ax, ay], [bx, ay], [bx, by]];
+  }
+
+  function render(host, D, api) {
+    api = api || {};
+    var W = D.w || 1000, H = D.h || 540, uid = host.id || "tmap";
+    var N = {}, ADJ = {};
+    (D.nodes || []).forEach(function (n) { N[n.id] = n; ADJ[n.id] = []; });
+    (D.edges || []).forEach(function (e) { if (ADJ[e.from]) ADJ[e.from].push(e); if (ADJ[e.to] && e.to !== e.from) ADJ[e.to].push(e); });
+    var used = {};
+    (D.edges || []).forEach(function (e) { used[e.type] = 1; });
+    var legend = D.legend || {};
+
+    host.classList.add("topo");
+    host.innerHTML =
+      '<div class="tp-head"><div class="tp-title"><b>' + esc(D.title || "Block map") + "</b></div>" +
+      (D.sub ? '<div class="tp-sub">' + esc(D.sub) + "</div>" : "") + "</div>" +
+      '<div class="tp-bar" role="toolbar" aria-label="Diagram controls">' +
+      '<button type="button" data-z="out" aria-label="Zoom out">−</button>' +
+      '<button type="button" data-z="in" aria-label="Zoom in">+</button>' +
+      '<button type="button" data-z="fit">FIT</button>' +
+      '<button type="button" data-z="one">1x</button>' +
+      '<button type="button" data-z="lab" aria-pressed="true">LABELS</button>' +
+      '<button type="button" data-z="hide" aria-pressed="false">HIDE</button>' +
+      '<span class="zl" aria-live="polite"></span></div>' +
+      '<div class="tp-leg">' + ["cmd", "data", "ret", "mgmt"].filter(function (t) { return used[t]; }).map(function (t) {
+        return "<span>" + sample(t) + esc(legend[t] || TYPE_NAME[t]) + "</span>";
+      }).join("") + "</div>" +
+      '<div class="tp-hint">Click a box or arrow to inspect · drag or scroll inside the diagram to pan</div>' +
+      '<div class="tp-canvas"></div>';
+    var canvas = host.querySelector(".tp-canvas"), zl = host.querySelector(".zl");
+
+    var svg = mk("svg", { viewBox: "0 0 " + W + " " + H, role: "img", "aria-label": D.aria || D.title || "Block map" }, canvas);
+    var defs = mk("defs", {}, svg);
+    ["cmd", "data", "ret", "mgmt"].forEach(function (t) {
+      var m = mk("marker", { id: uid + "-mk-" + t, viewBox: "0 0 10 10", refX: "9", refY: "5", markerWidth: "7", markerHeight: "7", orient: "auto-start-reverse" }, defs);
+      mk("path", { d: "M0,0 L10,5 L0,10 z", "class": "mk-" + t }, m);
+    });
+    var gGroups = mk("g", {}, svg), gNodes = mk("g", {}, svg), gEdges = mk("g", {}, svg);
+    var els = {};
+
+    (D.nodes || []).forEach(function (n) {
+      var k = n.k || "block", grp = k === "group";
+      var g = mk("g", { "class": "tn k-" + k + (n.info ? " info" : ""), "data-id": n.id }, grp ? gGroups : gNodes);
+      if (!grp || n.info) { g.setAttribute("tabindex", "0"); g.setAttribute("role", "button"); g.setAttribute("aria-label", (n.label || "").replace(/\n/g, " ") + (n.sub ? ": " + n.sub.replace(/\n/g, " ") : "")); }
+      mk("rect", { "class": "bx", x: n.x, y: n.y, width: n.w, height: n.h }, g);
+      if (grp) {
+        mk("text", { "class": "lb", x: n.x + 12, y: n.y + 20 }, g).textContent = n.label || "";
+      } else {
+        var L = lines(n.label), S = lines(n.sub), total = L.length * 21 + S.length * 17;
+        var y0 = n.y + n.h / 2 - total / 2 + 15;
+        L.forEach(function (t, i) { mk("text", { "class": "lb", x: n.x + n.w / 2, y: y0 + i * 21 }, g).textContent = t; });
+        S.forEach(function (t, i) { mk("text", { "class": "sb", x: n.x + n.w / 2, y: y0 + L.length * 21 + 2 + i * 17 }, g).textContent = t; });
+      }
+      if (n.tag) {
+        var tg = mk("g", { "class": "tg" }, g), tw = n.tag.length * 7 + 12;
+        mk("rect", { x: n.x + 8, y: n.y - 10, width: tw, height: 19 }, tg);
+        mk("text", { x: n.x + 14, y: n.y + 4 }, tg).textContent = n.tag;
+      }
+      els["n:" + n.id] = g;
+    });
+
+    (D.edges || []).forEach(function (e, i) {
+      e.id = e.id || "e" + i;
+      var P = edgePoints(e, N);
+      var d = P.map(function (p, j) { return (j ? "L" : "M") + p[0] + "," + p[1]; }).join(" ");
+      var g = mk("g", { "class": "te t-" + e.type, "data-id": e.id, tabindex: "0", role: "button", "aria-label": TYPE_NAME[e.type] + ": " + String(e.label || "").replace(/\n/g, " ") }, gEdges);
+      mk("path", { "class": "hit", d: d }, g);
+      var ln = mk("path", { "class": "ln", d: d }, g);
+      ln.setAttribute("marker-end", "url(#" + uid + "-mk-" + e.type + ")");
+      if (e.both) ln.setAttribute("marker-start", "url(#" + uid + "-mk-" + e.type + ")");
+      if (e.label) {
+        var best = 0, bl = -1;
+        for (var j = 1; j < P.length; j++) { var l = Math.abs(P[j][0] - P[j - 1][0]) + Math.abs(P[j][1] - P[j - 1][1]); if (l > bl) { bl = l; best = j; } }
+        var t = e.lt != null ? e.lt : 0.5;
+        var mx = P[best - 1][0] + (P[best][0] - P[best - 1][0]) * t + (e.ldx || 0);
+        var my = P[best - 1][1] + (P[best][1] - P[best - 1][1]) * t + (e.ldy || 0);
+        var LL = lines(e.label), lw = Math.max.apply(null, LL.map(function (s) { return s.length; })) * CH + 16, lh = LL.length * 16 + 8;
+        var lab = mk("g", { "class": "te-lab" }, g);
+        mk("rect", { x: mx - lw / 2, y: my - lh / 2, width: lw, height: lh }, lab);
+        LL.forEach(function (s, k) { mk("text", { x: mx, y: my - lh / 2 + 16.5 + k * 16 }, lab).textContent = s; });
+      }
+      els["e:" + e.id] = g;
+    });
+
+    /* ---- selection ---- */
+    var current = null;
+    function clear(silent) {
+      Object.keys(els).forEach(function (k) { els[k].classList.remove("sel", "near"); });
+      host.classList.remove("picking");
+      current = null;
+      if (!silent && api.clear) api.clear();
+    }
+    function pick(key) {
+      var el = els[key];
+      if (!el) return;
+      clear(true);
+      current = key;
+      el.classList.add("sel");
+      host.classList.add("picking");
+      var kind = key.charAt(0), id = key.slice(2), item, rel = [];
+      if (kind === "n") {
+        item = N[id];
+        ADJ[id].forEach(function (e) {
+          els["e:" + e.id].classList.add("near");
+          var other = e.from === id ? e.to : e.from;
+          if (els["n:" + other]) els["n:" + other].classList.add("near");
+          rel.push({ label: (e.from === id ? "→ " : "← ") + String(e.label || TYPE_NAME[e.type]).replace(/\n/g, " "), key: "e:" + e.id });
+        });
+      } else {
+        item = (D.edges || []).filter(function (e) { return e.id === id; })[0];
+        [item.from, item.to].forEach(function (nid, j) {
+          if (els["n:" + nid]) {
+            els["n:" + nid].classList.add("near");
+            rel.push({ label: (j ? "TO " : "FROM ") + String(N[nid].label || nid).replace(/\n/g, " "), key: "n:" + nid });
+          }
+        });
+      }
+      var info = item.info || {};
+      function nm(x) { return String((x && x.label) || "").replace(/\n/g, " "); }
+      function within(n) {
+        return (D.nodes || []).filter(function (g) {
+          return g.k === "group" && g !== n && n.x >= g.x && n.y >= g.y && n.x + n.w <= g.x + g.w && n.y + n.h <= g.y + g.h;
+        }).sort(function (a, b) { return b.w * b.h - a.w * a.h; }).map(nm);
+      }
+      function where(n) { var g = within(n); return (g.length ? g[g.length - 1] + " / " : "") + nm(n); }
+      var path, code;
+      if (kind === "n") {
+        path = within(item).concat([nm(item)]);
+        code = [["kind", KIND_NAME[item.k || "block"]], ["links", ADJ[id].length + (ADJ[id].length === 1 ? " arrow" : " arrows")]];
+      } else {
+        path = [info.t || nm(item)];
+        code = [["type", TYPE_NAME[item.type].toLowerCase()]].concat(item.both ? [["ends", where(N[item.from]) + " ↔ " + where(N[item.to])]] : [["from", where(N[item.from])], ["to", where(N[item.to])]]);
+      }
+      if (api.select) api.select({
+        path: path, code: code,
+        type: kind === "n" ? "node" : item.type,
+        typeName: kind === "n" ? (item.k === "group" ? "Group" : "Block") : TYPE_NAME[item.type],
+        title: info.t || String(item.label || "").replace(/\n/g, " "),
+        sub: kind === "n" ? String(item.sub || "").replace(/\n/g, " · ") : "",
+        what: info.what, why: info.why, facts: info.facts, ref: info.ref, tag: info.tag,
+        go: info.go, href: item.href || info.href,
+        rel: rel.map(function (r) { return { label: r.label, run: function () { pick(r.key); focusEl(r.key); } }; })
+      });
+    }
+    function focusEl(key) { var el = els[key]; if (el && el.focus) { try { el.focus({ preventScroll: true }); } catch (err) { el.focus(); } } }
+    svg.addEventListener("click", function (ev) {
+      var t = ev.target.closest ? ev.target.closest(".tn, .te") : null;
+      if (moved) return;
+      if (!t) { clear(); return; }
+      var key = (t.classList.contains("tn") ? "n:" : "e:") + t.getAttribute("data-id");
+      if (t.classList.contains("k-group") && !t.classList.contains("info")) { clear(); return; }
+      pick(key);
+    });
+    svg.addEventListener("dblclick", function (ev) {
+      var t = ev.target.closest ? ev.target.closest(".tn") : null;
+      var n = t && N[t.getAttribute("data-id")];
+      if (n && n.href) window.location.href = n.href;
+    });
+    svg.addEventListener("keydown", function (ev) {
+      var t = ev.target;
+      if ((ev.key === "Enter" || ev.key === " ") && t.getAttribute && t.getAttribute("data-id")) {
+        ev.preventDefault();
+        pick((t.classList.contains("tn") ? "n:" : "e:") + t.getAttribute("data-id"));
+      } else if (ev.key === "Escape") { clear(); }
+    });
+
+    /* ---- zoom, fit, labels, hide, pan ---- */
+    var z = 1, fitMode = true;
+    function apply() {
+      svg.setAttribute("width", Math.round(W * z));
+      svg.setAttribute("height", Math.round(H * z));
+      zl.textContent = Math.round(z * 100) + "%";
+    }
+    function fitZ() { var cw = canvas.clientWidth; return cw ? Math.max(0.3, Math.min(1.5, (cw - 2) / W)) : 0; }
+    function fit(force) {
+      var f = fitZ();
+      if (!f) return;
+      z = force || f >= 0.62 ? f : 0.62; /* on phones keep text readable and scroll instead */
+      fitMode = true;
+      apply();
+    }
+    host.querySelector(".tp-bar").addEventListener("click", function (ev) {
+      var b = ev.target.closest("button");
+      if (!b) return;
+      var a = b.getAttribute("data-z");
+      if (a === "in") { z = Math.min(3, z * 1.25); fitMode = false; apply(); }
+      else if (a === "out") { z = Math.max(0.25, z / 1.25); fitMode = false; apply(); }
+      else if (a === "fit") { canvas.hidden = false; fit(true); }
+      else if (a === "one") { z = 1; fitMode = false; apply(); }
+      else if (a === "lab") { var on = b.getAttribute("aria-pressed") !== "true"; b.setAttribute("aria-pressed", on ? "true" : "false"); host.classList.toggle("nolab", !on); }
+      else if (a === "hide") { var hid = !canvas.hidden; canvas.hidden = hid; b.setAttribute("aria-pressed", hid ? "true" : "false"); b.textContent = hid ? "SHOW" : "HIDE"; if (!hid) fit(true); }
+    });
+    var drag = null, moved = false;
+    canvas.addEventListener("pointerdown", function (ev) {
+      moved = false;
+      if (ev.pointerType !== "mouse" || ev.button !== 0) return;
+      drag = { x: ev.clientX, y: ev.clientY, l: canvas.scrollLeft, t: canvas.scrollTop };
+    });
+    window.addEventListener("pointermove", function (ev) {
+      if (!drag) return;
+      var dx = ev.clientX - drag.x, dy = ev.clientY - drag.y;
+      if (!moved && Math.abs(dx) + Math.abs(dy) < 5) return;
+      moved = true;
+      canvas.classList.add("drag");
+      canvas.scrollLeft = drag.l - dx; canvas.scrollTop = drag.t - dy;
+    });
+    window.addEventListener("pointerup", function () { drag = null; canvas.classList.remove("drag"); setTimeout(function () { moved = false; }, 0); });
+
+    apply();
+    fit(false);
+    var rt;
+    window.addEventListener("resize", function () { clearTimeout(rt); rt = setTimeout(function () { if (fitMode) fit(false); }, 150); });
+    return { refit: function () { if (fitMode || !svg.getAttribute("width")) fit(false); }, pick: function (id) { pick("n:" + id); }, clear: clear };
+  }
+
+  window.UTopo = { render: render, TYPE_NAME: TYPE_NAME };
+})();
+
+</script>
+<script>
+/* Terminal desk behaviour: section tabs, function bar, light desk, read status,
+   function directory progress and the context / interpretation panel. */
+(function () {
+  "use strict";
+  var T = window.TERM || {};
+  var root = document.documentElement, body = document.body;
+  function $(id) { return document.getElementById(id); }
+  function esc(s) { return String(s == null ? "" : s).replace(/[&<>"]/g, function (c) { return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]; }); }
+  function pad(n) { n = String(n); return n.length < 2 ? "0" + n : n; }
+  function store(k, v) {
+    try {
+      if (v === undefined) return window.localStorage.getItem(k);
+      window.localStorage.setItem(k, v);
+    } catch (e) { /* storage unavailable (private mode, sandbox): features degrade quietly */ }
+    return null;
+  }
+  function toTop() { try { window.scrollTo({ top: 0, behavior: "instant" }); } catch (e) { window.scrollTo(0, 0); } }
+
+  /* ---------- light desk ---------- */
+  var deskBtn = $("desk");
+  function setDesk(light, save) {
+    if (light) root.setAttribute("data-desk", "light"); else root.removeAttribute("data-desk");
+    if (deskBtn) { deskBtn.setAttribute("aria-pressed", light ? "true" : "false"); deskBtn.textContent = light ? "DARK DESK" : "LIGHT DESK"; }
+    if (save) store("ucie-desk", light ? "light" : "dark");
+  }
+  setDesk(root.getAttribute("data-desk") === "light", false);
+  if (deskBtn) deskBtn.addEventListener("click", function () { setDesk(root.getAttribute("data-desk") !== "light", true); });
+
+  /* ---------- sticky bar heights ---------- */
+  var tbar = document.querySelector(".tbar"), toc = document.querySelector("nav.toc");
+  function measure() {
+    if (tbar) body.style.setProperty("--tbar-h", tbar.offsetHeight + "px");
+    if (toc) body.style.setProperty("--toc-h", toc.offsetHeight + "px");
+    root.style.setProperty("--tbar-h", (tbar ? tbar.offsetHeight : 0) + "px");
+    root.style.setProperty("--toc-h", (toc ? toc.offsetHeight : 0) + "px");
+  }
+
+  /* ---------- sections become tabs ---------- */
+  var main = document.querySelector("main");
+  var secs = main ? Array.prototype.filter.call(main.children, function (c) { return c.tagName === "SECTION" && c.id; }) : [];
+  var short = {};
+  if (toc) Array.prototype.forEach.call(toc.querySelectorAll("a[href^='#']"), function (a) {
+    short[a.getAttribute("href").slice(1)] = a.textContent.replace(/^\s*\d+\s*·\s*/, "").replace(/\s+/g, " ").trim();
+  });
+  var byId = {};
+  secs.forEach(function (s, i) {
+    var h = s.querySelector("h2"), txt = h ? h.textContent.replace(/\s+/g, " ").trim() : s.id;
+    var m = txt.match(/^(\d+)\s*·\s*(.*)$/);
+    s._num = m ? m[1] : String(i);
+    s._title = m ? m[2] : txt;
+    s._short = (short[s.id] || s._title).toUpperCase();
+    if (h && m) h.innerHTML = h.innerHTML.replace(/^\s*\d+\s*·\s*/, "");
+    byId[s.id] = s;
+  });
+  if (toc && secs.length) {
+    var w = toc.querySelector(".wrap") || toc;
+    w.innerHTML = secs.map(function (s) {
+      return '<a href="#' + esc(s.id) + '" data-sec="' + esc(s.id) + '"><b>' + esc(s._num) + "</b>" + esc(s._short) + "</a>";
+    }).join("");
+    toc.setAttribute("aria-label", "Section tabs");
+  }
+  /* most-cited spec section in a tab, for the TOP SPEC box: the deepest section
+     prefix shared by at least 60% of the tab's § citations, else the two most cited */
+  function specOf(text) {
+    var refs = (String(text).match(/§\s?\d+(?:\.\d+)*/g) || []).map(function (r) { return r.replace(/§\s?/, "").split("."); });
+    if (!refs.length) return null;
+    function count(d) {
+      var c = {};
+      refs.forEach(function (p) { if (p.length >= d) { var k = p.slice(0, d).join("."); c[k] = (c[k] || 0) + 1; } });
+      return c;
+    }
+    var best = null, c, d;
+    for (d = 4; d >= 2 && !best; d--) {
+      c = count(d);
+      Object.keys(c).forEach(function (k) { if (c[k] >= 0.6 * refs.length && (!best || c[k] > c[best])) best = k; });
+    }
+    if (best) return { text: "§" + best, n: refs.length };
+    for (d = 2; d >= 1; d--) {
+      c = count(d);
+      var keys = Object.keys(c).sort(function (a, b) { return c[b] - c[a]; });
+      if (keys.length) return { text: keys.slice(0, 2).map(function (k) { return "§" + k; }).join(", "), n: refs.length };
+    }
+    return null;
+  }
+  var topoRefs = window.TOPO ? [].concat(window.TOPO.nodes || [], window.TOPO.edges || []).map(function (x) { return (x.info && x.info.ref) || ""; }).join(" ") : "";
+  secs.forEach(function (s, i) {
+    var wrap = s.querySelector(".wrap") || s, prev = secs[i - 1], next = secs[i + 1];
+    var h = wrap.querySelector("h2"), sub = h && h.nextElementSibling && h.nextElementSibling.classList.contains("sub") ? h.nextElementSibling : null;
+    if (s.id === "blockmap" && window.TOPO && window.TOPO.title) {
+      /* the map's own title becomes the panel headline; the map keeps only its subject */
+      var tp = String(window.TOPO.title).split(" / "), hl = tp.length > 1 ? tp.slice(1).join(" / ") : tp[0];
+      if (h) h.textContent = hl.charAt(0).toUpperCase() + hl.slice(1);
+      if (sub && window.TOPO.sub) sub.textContent = window.TOPO.sub;
+      window.TOPO.aria = window.TOPO.aria || window.TOPO.title; window.TOPO.title = tp[0]; window.TOPO.sub = "";
+    }
+    var spec = specOf(s.id === "blockmap" ? topoRefs : s.textContent);
+    var head = document.createElement("div"), ht = document.createElement("div"), sb = document.createElement("div");
+    head.className = "shead"; ht.className = "sh-t"; sb.className = "sbody";
+    ht.innerHTML = '<div class="sh-l">' + pad(s._num) + " / " + (T.code ? esc(T.code) + " / " : "") + esc(s._short) + "</div>";
+    if (h) ht.appendChild(h);
+    if (sub) ht.appendChild(sub);
+    head.appendChild(ht);
+    if (spec) {
+      var tag = document.createElement("div");
+      tag.className = "sh-r";
+      tag.title = "Most-cited spec section in this tab (" + spec.n + " citation" + (spec.n > 1 ? "s" : "") + ")";
+      tag.innerHTML = "<span>Top spec</span><b>" + esc(spec.text) + "</b>";
+      head.appendChild(tag);
+    }
+    while (wrap.firstChild) sb.appendChild(wrap.firstChild);
+    wrap.appendChild(head); wrap.appendChild(sb);
+    wrap = sb;
+    var nav = document.createElement("div");
+    nav.className = "tnext";
+    nav.innerHTML = (prev ? '<a href="#' + esc(prev.id) + '">← <b>' + pad(prev._num) + "</b> " + esc(prev._short) + "</a>" : "<span></span>") +
+      (next ? '<a href="#' + esc(next.id) + '"><b>' + pad(next._num) + "</b> " + esc(next._short) + " →</a>" : "<span></span>");
+    wrap.appendChild(nav);
+  });
+
+  /* ---------- read status ---------- */
+  var RKEY = "ucie-read:" + (T.slug || "page");
+  var read = {};
+  try { (JSON.parse(store(RKEY) || "[]") || []).forEach(function (id) { read[id] = 1; }); } catch (e) { read = {}; }
+  store("ucie-total:" + (T.slug || "page"), String(secs.length));
+  function readCount() { return secs.filter(function (s) { return read[s.id]; }).length; }
+  function markRead(id) {
+    if (!byId[id] || read[id]) return;
+    read[id] = 1;
+    store(RKEY, JSON.stringify(Object.keys(read)));
+    paintTabs(); paintCtx(); paintDir();
+  }
+  function paintTabs() {
+    if (!toc) return;
+    Array.prototype.forEach.call(toc.querySelectorAll("a[data-sec]"), function (a) {
+      var id = a.getAttribute("data-sec");
+      a.classList.toggle("read", !!read[id]);
+      a.setAttribute("aria-current", cur && cur.id === id ? "true" : "false");
+    });
+  }
+  function paintDir() {
+    Array.prototype.forEach.call(document.querySelectorAll(".tdir a.di[data-slug]"), function (a) {
+      var slug = a.getAttribute("data-slug"), n = 0, tot = +(store("ucie-total:" + slug) || 0);
+      try { n = (JSON.parse(store("ucie-read:" + slug) || "[]") || []).length; } catch (e) { n = 0; }
+      var dp = a.querySelector(".dp");
+      if (dp) dp.textContent = n && tot ? Math.min(n, tot) + "/" + tot : "";
+    });
+  }
+
+  /* ---------- showing a tab ---------- */
+  var cur = null, readTimer = null, tabbed = true, listeners = [];
+  var introSec = byId.why || secs.filter(function (s) { return s.id !== "blockmap"; })[0] || secs[0];
+  body.classList.add("tabbed");
+  function show(id, scrollEl) {
+    var s = byId[id] || secs[0];
+    if (!s) return;
+    cur = s;
+    secs.forEach(function (x) { x.classList.toggle("on", x === s); });
+    body.classList.toggle("intro", s === introSec);
+    paintTabs(); paintCtx();
+    var a = toc && toc.querySelector('a[data-sec="' + s.id + '"]');
+    if (a && a.scrollIntoView && tabbed) { try { a.scrollIntoView({ block: "nearest", inline: "nearest" }); } catch (e) { /* old browsers */ } }
+    clearTimeout(readTimer);
+    readTimer = setTimeout(function () { markRead(s.id); }, 2500);
+    listeners.forEach(function (fn) { fn(s.id); });
+    if (tabbed) {
+      if (scrollEl && scrollEl !== s) scrollEl.scrollIntoView({ block: "start" });
+      else toTop();
+    } else if (scrollEl) scrollEl.scrollIntoView({ block: "start" });
+  }
+  function route(hash) {
+    var id = decodeURIComponent((hash || "").replace(/^#/, ""));
+    var el = id ? $(id) : null;
+    var sec = el && el.closest ? el.closest("main > section") : null;
+    if (sec && byId[sec.id]) show(sec.id, el === sec && !tabbed ? sec : (el !== sec ? el : null));
+    else if (!cur) show(secs[0] && secs[0].id);
+  }
+  window.addEventListener("hashchange", function () { route(location.hash); });
+  window.addEventListener("popstate", function () { route(location.hash); });
+  /* in-page links switch tabs without the browser's own jump */
+  document.addEventListener("click", function (ev) {
+    var a = ev.target.closest ? ev.target.closest('a[href^="#"]') : null;
+    if (!a || ev.ctrlKey || ev.metaKey || ev.shiftKey) return;
+    var href = a.getAttribute("href"), el = href.length > 1 ? $(decodeURIComponent(href.slice(1))) : null;
+    if (!el || !el.closest || !el.closest("main > section")) return;
+    ev.preventDefault();
+    if (location.hash !== href) { try { history.pushState(null, "", href); } catch (e) { location.hash = href; return; } }
+    route(href);
+  });
+
+  var allBtn = $("readall");
+  function setTabbed(on) {
+    tabbed = on;
+    body.classList.toggle("tabbed", on);
+    if (allBtn) { allBtn.setAttribute("aria-pressed", on ? "false" : "true"); allBtn.textContent = on ? "READ ALL" : "TABS"; }
+    listeners.forEach(function (fn) { fn(cur && cur.id); });
+    if (!on && cur) cur.scrollIntoView({ block: "start" });
+    if (on && cur) show(cur.id);
+  }
+  if (allBtn) allBtn.addEventListener("click", function () { setTabbed(!tabbed); });
+  if (window.IntersectionObserver && secs.length) {
+    var seen = {};
+    var io = new IntersectionObserver(function (es) {
+      if (tabbed) return;
+      es.forEach(function (e) {
+        var id = e.target.id;
+        if (e.isIntersecting) {
+          cur = byId[id]; paintTabs(); paintCtx();
+          seen[id] = setTimeout(function () { markRead(id); }, 2500);
+        } else { clearTimeout(seen[id]); }
+      });
+    }, { rootMargin: "-30% 0px -60% 0px" });
+    secs.forEach(function (s) { io.observe(s); });
+  }
+
+  /* ---------- context / interpretation panel ---------- */
+  var kvTab = $("kv-tab"), kvStat = $("kv-status"), kvProg = $("kv-prog");
+  function paintCtx() {
+    if (kvTab && cur) kvTab.textContent = pad(cur._num) + " · " + cur._short;
+    if (kvStat && cur) { var r = !!read[cur.id]; kvStat.textContent = r ? "READ" : "NOT READ"; kvStat.className = r ? "ok" : "no"; }
+    if (kvProg) kvProg.textContent = readCount() + " / " + secs.length + " TABS";
+  }
+  var csel = $("csel"), tctx = document.querySelector(".tctx"), tctxIn = document.querySelector(".tctx-in");
+  function openCtx(on) { body.classList.toggle("ctx-open", on); }
+  var ctxBtn = $("ctx-open"), ctxClose = $("ctx-close");
+  if (ctxBtn) ctxBtn.addEventListener("click", function () { openCtx(!body.classList.contains("ctx-open")); });
+  if (ctxClose) ctxClose.addEventListener("click", function () { openCtx(false); });
+  var KIND = { spec: "Spec", derived: "Derived", illus: "Illustrative", bg: "Background" };
+  var picked = null, insp = $("tinsp");
+  function unpick() { if (picked) { picked.classList.remove("picked"); picked = null; } }
+  function clearSel() { unpick(); if (csel) { csel.hidden = true; csel.innerHTML = ""; } inspIndex(); }
+  /* "Lead: rest" facts get an amber lead term, as in the inspector rows */
+  function rowsOf(o) {
+    var r = [];
+    if (o.why) r.push(["Why", o.why]);
+    (o.facts || []).forEach(function (f) {
+      var m = String(f).match(/^([^:]{2,34}):\s+(.+)$/);
+      r.push(m ? [m[1], m[2]] : ["", String(f)]);
+    });
+    return r;
+  }
+  function selHTML(o) {
+    var path = [].concat(o.path && o.path.length ? o.path : [o.title]);
+    if (o.src === "map" && T.code) path.unshift(T.code);
+    var code = [].concat(o.code || []);
+    if (o.go && byId[o.go]) code.push(["tab", pad(byId[o.go]._num) + " · " + byId[o.go]._short]);
+    var h = '<div class="ti-top"><span class="ty t-' + esc(o.type) + '">' + esc(o.typeName || o.type) + '</span><button type="button" class="tbtn" data-x="close" aria-label="Clear selection">×</button></div>';
+    h += '<p class="ti-path">' + path.map(esc).join(" <i>/</i> ") + "</p>";
+    if (o.sub) h += '<p class="ti-sub">' + esc(o.sub) + "</p>";
+    if (code.length) h += '<div class="ti-code">' + code.map(function (kv) { return '<div><span class="k">' + esc(kv[0]) + '</span><span class="q">=</span><span class="v">' + esc(kv[1]) + "</span></div>"; }).join("") + "</div>";
+    if (o.what) h += '<p class="ti-what">' + esc(o.what) + "</p>";
+    if (o.html) h += o.html;
+    var rows = rowsOf(o);
+    if (rows.length) h += '<div class="ti-rows">' + rows.map(function (x) { return "<p>" + (x[0] ? "<b>" + esc(x[0]) + "</b> " : "") + esc(x[1]) + "</p>"; }).join("") + "</div>";
+    if (o.ref) h += '<p class="src"><span class="kind ' + esc(o.tag || "spec") + '">' + esc(KIND[o.tag || "spec"]) + '</span><span class="ref">' + esc(o.ref) + "</span></p>";
+    if (o.rel && o.rel.length) h += '<p class="sl">Connected</p><div class="rel">' + o.rel.map(function (r, i) { return '<button type="button" data-rel="' + i + '">' + esc(r.label) + "</button>"; }).join("") + "</div>";
+    var acts = "";
+    if (o.go && byId[o.go]) acts += '<a class="go" href="#' + esc(o.go) + '">Open tab ' + pad(byId[o.go]._num) + " · " + esc(byId[o.go]._short) + " →</a>";
+    if (o.href) acts += '<a class="go" href="' + esc(o.href) + '">Open guide →</a>';
+    if (acts) h += '<div class="acts">' + acts + "</div>";
+    return h;
+  }
+  /* the inspector sits beside the map on wide screens; below it otherwise */
+  function inspBeside() {
+    var m = $("tmap");
+    return !!(insp && m && !insp.hidden && insp.offsetParent && insp.getBoundingClientRect().left > m.getBoundingClientRect().left + 40);
+  }
+  function inspIndex() {
+    if (!insp || !window.TOPO) return;
+    var ns = (window.TOPO.nodes || []).filter(function (n) { return n.info; });
+    insp.innerHTML = '<div class="ti-h">Component inspector</div>' +
+      '<p class="ti-path">' + esc(T.code || "") + ' <i>/</i> <span style="color:var(--muted)">nothing selected</span></p>' +
+      '<p class="ti-sub">' + ns.length + " components · " + (window.TOPO.edges || []).length + " arrows. Click one in the map, or pick a component:</p>" +
+      '<div class="ti-list">' + ns.map(function (n) {
+        return '<button type="button" data-node="' + esc(n.id) + '"><b>' + esc(String(n.label || n.id).replace(/\n/g, " ")) + "</b><span>" + esc(String(n.sub || n.tag || "").replace(/\n/g, " · ")) + "</span></button>";
+      }).join("") + "</div>";
+    insp._rel = [];
+    insp.hidden = false;
+  }
+  function select(o) {
+    if (o.src === "map" && insp) {
+      insp.innerHTML = '<div class="ti-h">Component inspector</div>' + selHTML(o);
+      insp._rel = o.rel || [];
+      if (inspBeside()) { if (csel) { csel.hidden = true; csel.innerHTML = ""; } return; }
+    }
+    if (!csel) return;
+    csel.innerHTML = selHTML(o);
+    csel.hidden = false;
+    csel._rel = o.rel || [];
+    if (tctxIn) tctxIn.scrollTop = 0;
+    openCtx(true);
+  }
+  function selClick(box) {
+    return function (ev) {
+      var b = ev.target.closest("button");
+      if (!b) return;
+      if (b.getAttribute("data-x") === "close") { clearSel(); if (topoApi) topoApi.clear(true); return; }
+      var nd = b.getAttribute("data-node");
+      if (nd && topoApi) { topoApi.pick(nd); return; }
+      var i = b.getAttribute("data-rel");
+      if (i != null && box._rel && box._rel[+i]) box._rel[+i].run();
+    };
+  }
+  if (csel) csel.addEventListener("click", selClick(csel));
+  if (insp) insp.addEventListener("click", selClick(insp));
+  document.addEventListener("keydown", function (ev) {
+    if (ev.key === "Escape" && csel && !csel.hidden && !(ev.target && /INPUT|TEXTAREA|SELECT/.test(ev.target.tagName))) { clearSel(); if (topoApi) topoApi.clear(true); openCtx(false); }
+  });
+
+  /* rule cards and signal rows are inspectable too */
+  if (main) main.addEventListener("click", function (ev) {
+    if (ev.target.closest("a, button, summary, input, select, label")) return;
+    var card = ev.target.closest(".wcard");
+    if (card) {
+      unpick(); picked = card; card.classList.add("picked");
+      var meta = card.querySelector(".meta"), rule = card.querySelector(".rule"), why = card.querySelector(".part p");
+      var checks = card.querySelector(".checks ul");
+      select({
+        type: "rule", typeName: "Rule card", title: (card.querySelector("h3") || {}).textContent || "Rule",
+        sub: meta ? (Array.prototype.map.call(meta.children, function (c) { return c.textContent.replace(/\s+/g, " ").trim(); }).filter(Boolean).join(" · ") || meta.textContent.replace(/\s+/g, " ").trim()) : "",
+        what: rule ? rule.textContent.trim() : "", why: why && why !== rule ? why.textContent.trim() : "",
+        html: checks ? '<p class="sl">Check it in the spec</p><ul class="ck">' + checks.innerHTML + "</ul>" : ""
+      });
+      return;
+    }
+    var tr = ev.target.closest("#sigbody tr");
+    if (tr) {
+      unpick(); picked = tr; tr.classList.add("picked");
+      var th = Array.prototype.map.call(tr.closest("table").querySelectorAll("thead th"), function (x) { return x.textContent.trim(); });
+      var td = Array.prototype.map.call(tr.children, function (x) { return x.textContent.replace(/\s+/g, " ").trim(); });
+      select({
+        type: "sig", typeName: "Signal", title: td[0],
+        html: '<dl class="kv" style="margin-top:4px">' + td.slice(1).map(function (v, i) { return "<dt>" + esc(th[i + 1] || "") + '</dt><dd style="text-transform:none;color:var(--ink);text-align:left">' + esc(v) + "</dd>"; }).join("") + "</dl>"
+      });
+    }
+  });
+
+  /* ---------- block map ---------- */
+  var topoApi = null, topoHost = $("tmap");
+  if (topoHost && window.TOPO && window.UTopo) {
+    topoApi = window.UTopo.render(topoHost, window.TOPO, {
+      select: function (o) { unpick(); o.src = "map"; select(o); },
+      clear: function () { clearSel(); }
+    });
+    inspIndex();
+    listeners.push(function () { if (topoApi && topoHost.offsetParent) topoApi.refit(); });
+  }
+
+  /* ---------- function bar ---------- */
+  var form = $("fn"), inp = $("fn-in"), msg = $("fn-msg"), help = $("help");
+  var routes = {};
+  (T.guides || []).forEach(function (g) {
+    routes[g.code] = g.href;
+    (g.aliases || []).forEach(function (a) { routes[a.toUpperCase()] = g.href; });
+  });
+  if (T.hub) { routes.HUB = T.hub; routes.HOME = T.hub; routes.GUIDES = T.hub; }
+  var ALIAS = { MAP: "blockmap", TOPO: "blockmap", TOPOLOGY: "blockmap", BLOCK: "blockmap", WHY: "why", LIVE: "live", WAVE: "live", WAVES: "live", SCENARIOS: "live", QUIZ: "quiz", TEST: "quiz", REFS: "refs", REF: "refs", INDEX: "refs", RULES: "rationale", RULE: "rationale", VERIFY: "verify", NOTES: "notes", TOPICS: "topics", PATHS: "paths" };
+  var mt;
+  function say(text, good) {
+    if (!msg) return;
+    msg.textContent = text; msg.className = "fn-msg" + (good ? " good" : "");
+    clearTimeout(mt); mt = setTimeout(function () { msg.textContent = ""; }, 4000);
+  }
+  function go(id) {
+    var h = "#" + id;
+    if (location.hash !== h) { try { history.pushState(null, "", h); } catch (e) { location.hash = h; return; } }
+    route(h);
+  }
+  function step(d) {
+    var i = secs.indexOf(cur), n = secs[i + d];
+    if (n) go(n.id); else say(d > 0 ? "LAST TAB" : "FIRST TAB");
+  }
+  function run(raw) {
+    var c = String(raw || "").trim().toUpperCase().replace(/\s+/g, " ").replace(/\s*<?GO>?$/, "");
+    if (!c) return;
+    if (c === "HELP" || c === "?") { if (help) { help.hidden = !help.hidden; } return; }
+    if (c === "LIGHT" || c === "DARK" || c === "DESK") { setDesk(c === "DESK" ? root.getAttribute("data-desk") !== "light" : c === "LIGHT", true); say(root.getAttribute("data-desk") === "light" ? "LIGHT DESK" : "DARK DESK", true); return; }
+    if (c === "ALL" || c === "READ ALL") { setTabbed(false); say("READ ALL", true); return; }
+    if (c === "TABS") { setTabbed(true); say("TABS", true); return; }
+    if (c === "NEXT" || c === "N" || c === "]") { step(1); return; }
+    if (c === "PREV" || c === "P" || c === "[") { step(-1); return; }
+    if (c === "TOP") { toTop(); return; }
+    if (c === "RESET READ") { store(RKEY, "[]"); read = {}; paintTabs(); paintCtx(); paintDir(); say("READ STATUS CLEARED", true); return; }
+    if (c === T.code) { if (secs[0]) go(secs[0].id); say(c + " · THIS PAGE", true); return; }
+    if (routes[c]) { say("LOADING " + c, true); window.location.href = routes[c]; return; }
+    var hit = null, num = c.replace(/^S/, "");
+    if (/^\d+$/.test(num)) secs.forEach(function (s) { if (+s._num === +num) hit = s.id; });
+    if (!hit && ALIAS[c] && byId[ALIAS[c]]) hit = ALIAS[c];
+    if (!hit) secs.forEach(function (s) { if (!hit && (s.id.toUpperCase() === c || s._short.indexOf(c) === 0)) hit = s.id; });
+    if (!hit && c.length > 2) secs.forEach(function (s) { if (!hit && (s._short.indexOf(c) >= 0 || s._title.toUpperCase().indexOf(c) >= 0)) hit = s.id; });
+    if (hit) { go(hit); say("→ " + byId[hit]._short, true); return; }
+    say("UNKNOWN FUNCTION: " + c + " · TYPE HELP");
+  }
+  if (form && inp) {
+    form.addEventListener("submit", function (e) { e.preventDefault(); run(inp.value); inp.value = ""; });
+    inp.addEventListener("keydown", function (e) { if (e.key === "Escape") { inp.value = ""; inp.blur(); if (help) help.hidden = true; } });
+  }
+  if (help) help.addEventListener("click", function (e) { var b = e.target.closest("[data-run]"); if (b) { run(b.getAttribute("data-run")); help.hidden = true; } });
+  document.addEventListener("keydown", function (e) {
+    var t = e.target, tag = t && t.tagName;
+    if (tag === "INPUT" || tag === "TEXTAREA" || tag === "SELECT" || (t && t.isContentEditable) || e.ctrlKey || e.metaKey || e.altKey) return;
+    if (e.key === "/" && inp) { e.preventDefault(); inp.focus(); }
+    else if (e.key === "]") step(1);
+    else if (e.key === "[") step(-1);
+  });
+
+  /* ---------- start ---------- */
+  measure();
+  var rz;
+  window.addEventListener("resize", function () { clearTimeout(rz); rz = setTimeout(measure, 120); });
+  paintDir();
+  route(location.hash);
+  if (!cur && secs[0]) show(secs[0].id);
+  window.UTerm = { show: show, select: select, clear: clearSel, run: run };
 })();
 
 </script>
