@@ -3,6 +3,7 @@
 (function () {
   "use strict";
   var NS = "http://www.w3.org/2000/svg";
+  var KIND_NAME = { block: "block", focus: "focus block", iface: "interface / packet", remote: "far side", group: "group" };
   var TYPE_NAME = { cmd: "Command / control", data: "Data / access", ret: "Return path / status", mgmt: "Management / sideband" };
   var SAMPLE = {
     cmd: 'stroke="var(--lp)" stroke-width="2.4"',
@@ -160,7 +161,23 @@
         });
       }
       var info = item.info || {};
+      function nm(x) { return String((x && x.label) || "").replace(/\n/g, " "); }
+      function within(n) {
+        return (D.nodes || []).filter(function (g) {
+          return g.k === "group" && g !== n && n.x >= g.x && n.y >= g.y && n.x + n.w <= g.x + g.w && n.y + n.h <= g.y + g.h;
+        }).sort(function (a, b) { return b.w * b.h - a.w * a.h; }).map(nm);
+      }
+      function where(n) { var g = within(n); return (g.length ? g[g.length - 1] + " / " : "") + nm(n); }
+      var path, code;
+      if (kind === "n") {
+        path = within(item).concat([nm(item)]);
+        code = [["kind", KIND_NAME[item.k || "block"]], ["links", ADJ[id].length + (ADJ[id].length === 1 ? " arrow" : " arrows")]];
+      } else {
+        path = [info.t || nm(item)];
+        code = [["type", TYPE_NAME[item.type].toLowerCase()]].concat(item.both ? [["ends", where(N[item.from]) + " ↔ " + where(N[item.to])]] : [["from", where(N[item.from])], ["to", where(N[item.to])]]);
+      }
       if (api.select) api.select({
+        path: path, code: code,
         type: kind === "n" ? "node" : item.type,
         typeName: kind === "n" ? (item.k === "group" ? "Group" : "Block") : TYPE_NAME[item.type],
         title: info.t || String(item.label || "").replace(/\n/g, " "),

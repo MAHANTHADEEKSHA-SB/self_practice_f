@@ -18,7 +18,7 @@ window.TOPO = {
       info: { what: "Brings the link from reset to ACTIVE, then handles retrain, power states and runtime recalibration.", ref: "§4.5–4.7, p.124–183" } },
     { id: "elec", k: "block", label: "Electrical", sub: "AFE · UCIe-3D", x: 348, y: 386, w: 142, h: 66, href: "guides/electrical-ucie-3d.html",
       info: { what: "Package types, forwarded clocking, transmitter and receiver rules, channels, BER targets; Chapter 6 covers the UCIe-3D variant for stacked dies.", ref: "Ch 5, p.184 · Ch 6, p.258" } },
-    { id: "sb", k: "iface", label: "Sideband", sub: "always-on side channel", x: 620, y: 200, w: 160, h: 90, href: "guides/sideband.html",
+    { id: "sb", k: "iface", label: "Sideband", sub: "always-on\nside channel", x: 620, y: 200, w: 160, h: 90, href: "guides/sideband.html",
       info: { what: "A separate, simpler channel that comes up before the mainband. It carries training messages, parameter exchange, link-state messages, register accesses, errors and management packets.", ref: "Ch 7, p.268" } },
     { id: "rem", k: "remote", tag: "REMOTE DIE", label: "Remote die", sub: "the same stack, mirrored", x: 860, y: 50, w: 320, h: 416,
       info: { what: "The partner die: its own Protocol Layer, Adapter and PHY. Every state change is agreed with it over sideband; data crosses on the mainband. It may also be a UCIe retimer.", ref: "§1.1, p.42 · §1.3, p.47" } },

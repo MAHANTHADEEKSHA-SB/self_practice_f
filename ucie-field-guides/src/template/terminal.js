@@ -49,7 +49,7 @@
     s._num = m ? m[1] : String(i);
     s._title = m ? m[2] : txt;
     s._short = (short[s.id] || s._title).toUpperCase();
-    if (h && m) h.innerHTML = '<span class="sn">' + pad(s._num) + " /</span>" + h.innerHTML.replace(/^\s*\d+\s*·\s*/, "");
+    if (h && m) h.innerHTML = h.innerHTML.replace(/^\s*\d+\s*·\s*/, "");
     byId[s.id] = s;
   });
   if (toc && secs.length) {
@@ -59,8 +59,57 @@
     }).join("");
     toc.setAttribute("aria-label", "Section tabs");
   }
+  /* most-cited spec section in a tab, for the TOP SPEC box: the deepest section
+     prefix shared by at least 60% of the tab's § citations, else the two most cited */
+  function specOf(text) {
+    var refs = (String(text).match(/§\s?\d+(?:\.\d+)*/g) || []).map(function (r) { return r.replace(/§\s?/, "").split("."); });
+    if (!refs.length) return null;
+    function count(d) {
+      var c = {};
+      refs.forEach(function (p) { if (p.length >= d) { var k = p.slice(0, d).join("."); c[k] = (c[k] || 0) + 1; } });
+      return c;
+    }
+    var best = null, c, d;
+    for (d = 4; d >= 2 && !best; d--) {
+      c = count(d);
+      Object.keys(c).forEach(function (k) { if (c[k] >= 0.6 * refs.length && (!best || c[k] > c[best])) best = k; });
+    }
+    if (best) return { text: "§" + best, n: refs.length };
+    for (d = 2; d >= 1; d--) {
+      c = count(d);
+      var keys = Object.keys(c).sort(function (a, b) { return c[b] - c[a]; });
+      if (keys.length) return { text: keys.slice(0, 2).map(function (k) { return "§" + k; }).join(", "), n: refs.length };
+    }
+    return null;
+  }
+  var topoRefs = window.TOPO ? [].concat(window.TOPO.nodes || [], window.TOPO.edges || []).map(function (x) { return (x.info && x.info.ref) || ""; }).join(" ") : "";
   secs.forEach(function (s, i) {
     var wrap = s.querySelector(".wrap") || s, prev = secs[i - 1], next = secs[i + 1];
+    var h = wrap.querySelector("h2"), sub = h && h.nextElementSibling && h.nextElementSibling.classList.contains("sub") ? h.nextElementSibling : null;
+    if (s.id === "blockmap" && window.TOPO && window.TOPO.title) {
+      /* the map's own title becomes the panel headline; the map keeps only its subject */
+      var tp = String(window.TOPO.title).split(" / "), hl = tp.length > 1 ? tp.slice(1).join(" / ") : tp[0];
+      if (h) h.textContent = hl.charAt(0).toUpperCase() + hl.slice(1);
+      if (sub && window.TOPO.sub) sub.textContent = window.TOPO.sub;
+      window.TOPO.aria = window.TOPO.aria || window.TOPO.title; window.TOPO.title = tp[0]; window.TOPO.sub = "";
+    }
+    var spec = specOf(s.id === "blockmap" ? topoRefs : s.textContent);
+    var head = document.createElement("div"), ht = document.createElement("div"), sb = document.createElement("div");
+    head.className = "shead"; ht.className = "sh-t"; sb.className = "sbody";
+    ht.innerHTML = '<div class="sh-l">' + pad(s._num) + " / " + (T.code ? esc(T.code) + " / " : "") + esc(s._short) + "</div>";
+    if (h) ht.appendChild(h);
+    if (sub) ht.appendChild(sub);
+    head.appendChild(ht);
+    if (spec) {
+      var tag = document.createElement("div");
+      tag.className = "sh-r";
+      tag.title = "Most-cited spec section in this tab (" + spec.n + " citation" + (spec.n > 1 ? "s" : "") + ")";
+      tag.innerHTML = "<span>Top spec</span><b>" + esc(spec.text) + "</b>";
+      head.appendChild(tag);
+    }
+    while (wrap.firstChild) sb.appendChild(wrap.firstChild);
+    wrap.appendChild(head); wrap.appendChild(sb);
+    wrap = sb;
     var nav = document.createElement("div");
     nav.className = "tnext";
     nav.innerHTML = (prev ? '<a href="#' + esc(prev.id) + '">← <b>' + pad(prev._num) + "</b> " + esc(prev._short) + "</a>" : "<span></span>") +
@@ -176,37 +225,83 @@
   if (ctxBtn) ctxBtn.addEventListener("click", function () { openCtx(!body.classList.contains("ctx-open")); });
   if (ctxClose) ctxClose.addEventListener("click", function () { openCtx(false); });
   var KIND = { spec: "Spec", derived: "Derived", illus: "Illustrative", bg: "Background" };
-  var picked = null;
+  var picked = null, insp = $("tinsp");
   function unpick() { if (picked) { picked.classList.remove("picked"); picked = null; } }
-  function clearSel() { unpick(); if (csel) { csel.hidden = true; csel.innerHTML = ""; } }
-  function select(o) {
-    if (!csel) return;
-    var h = '<div class="acts" style="justify-content:space-between"><span class="ty t-' + esc(o.type) + '">' + esc(o.typeName || o.type) + '</span><button type="button" class="tbtn" data-x="close" aria-label="Clear selection" style="padding:1px 8px">×</button></div>';
-    h += '<p class="st">' + esc(o.title) + "</p>";
-    if (o.sub) h += '<p style="color:var(--muted);font-size:12.5px;margin:-4px 0 8px">' + esc(o.sub) + "</p>";
-    if (o.what) h += "<p>" + esc(o.what) + "</p>";
+  function clearSel() { unpick(); if (csel) { csel.hidden = true; csel.innerHTML = ""; } inspIndex(); }
+  /* "Lead: rest" facts get an amber lead term, as in the inspector rows */
+  function rowsOf(o) {
+    var r = [];
+    if (o.why) r.push(["Why", o.why]);
+    (o.facts || []).forEach(function (f) {
+      var m = String(f).match(/^([^:]{2,34}):\s+(.+)$/);
+      r.push(m ? [m[1], m[2]] : ["", String(f)]);
+    });
+    return r;
+  }
+  function selHTML(o) {
+    var path = [].concat(o.path && o.path.length ? o.path : [o.title]);
+    if (o.src === "map" && T.code) path.unshift(T.code);
+    var code = [].concat(o.code || []);
+    if (o.go && byId[o.go]) code.push(["tab", pad(byId[o.go]._num) + " · " + byId[o.go]._short]);
+    var h = '<div class="ti-top"><span class="ty t-' + esc(o.type) + '">' + esc(o.typeName || o.type) + '</span><button type="button" class="tbtn" data-x="close" aria-label="Clear selection">×</button></div>';
+    h += '<p class="ti-path">' + path.map(esc).join(" <i>/</i> ") + "</p>";
+    if (o.sub) h += '<p class="ti-sub">' + esc(o.sub) + "</p>";
+    if (code.length) h += '<div class="ti-code">' + code.map(function (kv) { return '<div><span class="k">' + esc(kv[0]) + '</span><span class="q">=</span><span class="v">' + esc(kv[1]) + "</span></div>"; }).join("") + "</div>";
+    if (o.what) h += '<p class="ti-what">' + esc(o.what) + "</p>";
     if (o.html) h += o.html;
-    if (o.why) h += '<p class="sl">Why</p><p>' + esc(o.why) + "</p>";
-    if (o.facts && o.facts.length) h += '<p class="sl">Key facts</p><ul>' + o.facts.map(function (f) { return "<li>" + esc(f) + "</li>"; }).join("") + "</ul>";
+    var rows = rowsOf(o);
+    if (rows.length) h += '<div class="ti-rows">' + rows.map(function (x) { return "<p>" + (x[0] ? "<b>" + esc(x[0]) + "</b> " : "") + esc(x[1]) + "</p>"; }).join("") + "</div>";
     if (o.ref) h += '<p class="src"><span class="kind ' + esc(o.tag || "spec") + '">' + esc(KIND[o.tag || "spec"]) + '</span><span class="ref">' + esc(o.ref) + "</span></p>";
     if (o.rel && o.rel.length) h += '<p class="sl">Connected</p><div class="rel">' + o.rel.map(function (r, i) { return '<button type="button" data-rel="' + i + '">' + esc(r.label) + "</button>"; }).join("") + "</div>";
     var acts = "";
     if (o.go && byId[o.go]) acts += '<a class="go" href="#' + esc(o.go) + '">Open tab ' + pad(byId[o.go]._num) + " · " + esc(byId[o.go]._short) + " →</a>";
     if (o.href) acts += '<a class="go" href="' + esc(o.href) + '">Open guide →</a>';
     if (acts) h += '<div class="acts">' + acts + "</div>";
-    csel.innerHTML = h;
+    return h;
+  }
+  /* the inspector sits beside the map on wide screens; below it otherwise */
+  function inspBeside() {
+    var m = $("tmap");
+    return !!(insp && m && !insp.hidden && insp.offsetParent && insp.getBoundingClientRect().left > m.getBoundingClientRect().left + 40);
+  }
+  function inspIndex() {
+    if (!insp || !window.TOPO) return;
+    var ns = (window.TOPO.nodes || []).filter(function (n) { return n.info; });
+    insp.innerHTML = '<div class="ti-h">Component inspector</div>' +
+      '<p class="ti-path">' + esc(T.code || "") + ' <i>/</i> <span style="color:var(--muted)">nothing selected</span></p>' +
+      '<p class="ti-sub">' + ns.length + " components · " + (window.TOPO.edges || []).length + " arrows. Click one in the map, or pick a component:</p>" +
+      '<div class="ti-list">' + ns.map(function (n) {
+        return '<button type="button" data-node="' + esc(n.id) + '"><b>' + esc(String(n.label || n.id).replace(/\n/g, " ")) + "</b><span>" + esc(String(n.sub || n.tag || "").replace(/\n/g, " · ")) + "</span></button>";
+      }).join("") + "</div>";
+    insp._rel = [];
+    insp.hidden = false;
+  }
+  function select(o) {
+    if (o.src === "map" && insp) {
+      insp.innerHTML = '<div class="ti-h">Component inspector</div>' + selHTML(o);
+      insp._rel = o.rel || [];
+      if (inspBeside()) { if (csel) { csel.hidden = true; csel.innerHTML = ""; } return; }
+    }
+    if (!csel) return;
+    csel.innerHTML = selHTML(o);
     csel.hidden = false;
     csel._rel = o.rel || [];
     if (tctxIn) tctxIn.scrollTop = 0;
     openCtx(true);
   }
-  if (csel) csel.addEventListener("click", function (ev) {
-    var b = ev.target.closest("button");
-    if (!b) return;
-    if (b.getAttribute("data-x") === "close") { clearSel(); if (topoApi) topoApi.clear(true); return; }
-    var i = b.getAttribute("data-rel");
-    if (i != null && csel._rel[+i]) csel._rel[+i].run();
-  });
+  function selClick(box) {
+    return function (ev) {
+      var b = ev.target.closest("button");
+      if (!b) return;
+      if (b.getAttribute("data-x") === "close") { clearSel(); if (topoApi) topoApi.clear(true); return; }
+      var nd = b.getAttribute("data-node");
+      if (nd && topoApi) { topoApi.pick(nd); return; }
+      var i = b.getAttribute("data-rel");
+      if (i != null && box._rel && box._rel[+i]) box._rel[+i].run();
+    };
+  }
+  if (csel) csel.addEventListener("click", selClick(csel));
+  if (insp) insp.addEventListener("click", selClick(insp));
   document.addEventListener("keydown", function (ev) {
     if (ev.key === "Escape" && csel && !csel.hidden && !(ev.target && /INPUT|TEXTAREA|SELECT/.test(ev.target.tagName))) { clearSel(); if (topoApi) topoApi.clear(true); openCtx(false); }
   });
@@ -221,7 +316,7 @@
       var checks = card.querySelector(".checks ul");
       select({
         type: "rule", typeName: "Rule card", title: (card.querySelector("h3") || {}).textContent || "Rule",
-        sub: meta ? meta.textContent.replace(/\s+/g, " ").trim() : "",
+        sub: meta ? (Array.prototype.map.call(meta.children, function (c) { return c.textContent.replace(/\s+/g, " ").trim(); }).filter(Boolean).join(" · ") || meta.textContent.replace(/\s+/g, " ").trim()) : "",
         what: rule ? rule.textContent.trim() : "", why: why && why !== rule ? why.textContent.trim() : "",
         html: checks ? '<p class="sl">Check it in the spec</p><ul class="ck">' + checks.innerHTML + "</ul>" : ""
       });
@@ -243,9 +338,10 @@
   var topoApi = null, topoHost = $("tmap");
   if (topoHost && window.TOPO && window.UTopo) {
     topoApi = window.UTopo.render(topoHost, window.TOPO, {
-      select: function (o) { unpick(); select(o); },
+      select: function (o) { unpick(); o.src = "map"; select(o); },
       clear: function () { clearSel(); }
     });
+    inspIndex();
     listeners.push(function () { if (topoApi && topoHost.offsetParent) topoApi.refit(); });
   }
 

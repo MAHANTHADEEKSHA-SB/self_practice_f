@@ -4,7 +4,7 @@
     "label": "All guides",
     "title": "UCIe 3.0 Field Guides",
     "ch": "Rev 3.0 · v1.0",
-    "fn": "Index / layer map",
+    "fn": "Index / stack map",
     "what": "Entry point: the whole UCIe stack as a clickable map, every guide, reading paths, a topic finder and the spec notes found while building.",
     "why": "The spec is organized by chapter, not by how a link actually works. The map shows how the pieces connect before you open a guide.",
     "ctx": [["SPEC", "UCIe 3.0 · v1.0 · 5 Aug 2025"], ["GUIDES", "11"], ["RATES", "4–64 GT/s"], ["SPEC NOTES", "4"]],

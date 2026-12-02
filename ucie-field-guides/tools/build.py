@@ -43,10 +43,11 @@ DESK_SCRIPT = ('<script>try{if(localStorage.getItem("ucie-desk")==="light")'
 MODE_LINE = "Reference mode / study notes · verify at cited page"
 BLOCKMAP = ('<section id="blockmap"><div class="wrap">\n'
             '  <h2>0 · {title}</h2>\n'
-            '  <p class="sub">Every box and arrow is clickable. The context panel explains what it is, '
+            '  <p class="sub">Every box and arrow is clickable. The inspector shows what it is, '
             'why it exists and where the spec defines it.</p>\n'
-            '  <div id="tmap" class="topo"><p style="padding:16px">The block map needs JavaScript. '
+            '  <div class="tpgrid"><div id="tmap" class="topo"><p style="padding:16px">The block map needs JavaScript. '
             'The other tabs work without it.</p></div>\n'
+            '  <aside class="tinsp" id="tinsp" aria-label="Component inspector" hidden></aside></div>\n'
             '</div></section>\n')
 HELP_ROWS = [
     ("PROTO · FDI · D2D · RDI …", "open that guide (codes as in the function directory)"),
@@ -130,7 +131,7 @@ def tdir(current: str, links: Links) -> str:
     items = [("hub", "00", HUB["code"], "All guides · stack map", links.hub())]
     items += [(g["slug"], f"{i:02d}", g["code"], g["label"], links.guide(g)) for i, g in enumerate(present(), 1)]
     rows = "".join(
-        f'<a class="di" data-slug="{e(slug)}" href="{e(href)}"' + (' aria-current="page"' if slug == current else "")
+        f'<a class="di" data-slug="{e(slug)}" href="{e(href)}" title="{e(code)} · {e(label)}"' + (' aria-current="page"' if slug == current else "")
         + f'><span class="dn">{n}</span><span class="dc">{e(code)}</span><span class="dp"></span><span class="dl">{e(label)}</span></a>'
         for slug, n, code, label, href in items)
     return (f'<nav class="tdir" id="tdir" aria-label="Function directory"><div class="tdir-in">'

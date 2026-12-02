@@ -6,7 +6,7 @@
 <title>UCIe Protocol Mappings Field Guide</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500;600&family=IBM+Plex+Sans+Condensed:wght@500;600&family=IBM+Plex+Sans:ital,wght@0,400;0,500;0,600;1,400&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500;600;700&family=IBM+Plex+Sans+Condensed:wght@500;600&family=IBM+Plex+Sans:ital,wght@0,400;0,500;0,600;1,400&display=swap" rel="stylesheet">
 
 <style>
 /* Layout idea: a lab notebook for one interface. Theory sections read top to bottom; the
@@ -293,7 +293,7 @@ body.term {
   --hl: rgba(240, 162, 59, 0.10); --hlc: rgba(79, 196, 222, 0.12); --code: #1a2028;
   --font-display: "IBM Plex Mono", ui-monospace, "SFMono-Regular", Menlo, monospace;
   --font-body: "IBM Plex Mono", ui-monospace, "SFMono-Regular", Menlo, monospace;
-  --tbar-h: 96px; --toc-h: 44px; --dir-w: 214px; --ctx-w: 290px;
+  --tbar-h: 96px; --toc-h: 44px; --dir-w: 236px; --ctx-w: 296px;
   color-scheme: dark;
   margin: 0; background: var(--bg); color: var(--ink); font-family: var(--font-body);
   font-size: 14.5px; line-height: 1.65;
@@ -323,17 +323,16 @@ body.term .wrap { max-width: 1080px; padding: 0 28px; }
 .tbar { background: var(--bg); border-bottom: 1px solid var(--line); }
 .tb1 { display: flex; align-items: stretch; gap: 14px; padding: 12px 20px 8px; flex-wrap: wrap; }
 .brand { display: flex; align-items: baseline; gap: 10px; text-decoration: none; white-space: nowrap; align-self: center; }
-.brand b { color: var(--lp); font-size: 22px; letter-spacing: 0.06em; font-weight: 600; }
+.brand b { color: var(--lp); font-size: 26px; letter-spacing: 0.05em; font-weight: 700; }
 .brand span { color: var(--lp); opacity: 0.8; font-size: 12.5px; letter-spacing: 0.08em; }
-.fn { flex: 1 1 360px; display: flex; min-width: 0; border: 1px solid var(--line); background: var(--surface); }
-.fn label { color: var(--lp); font-size: 12.5px; letter-spacing: 0.06em; padding: 0 12px; display: flex; align-items: center; border-right: 1px solid var(--line); white-space: nowrap; cursor: text; }
-.fn input { flex: 1; min-width: 0; background: transparent; border: 0; color: var(--ink); font: inherit; font-size: 14px; padding: 9px 12px; letter-spacing: 0.04em; text-transform: uppercase; }
-.fn input::placeholder { color: var(--muted); opacity: 0.9; letter-spacing: 0.06em; }
-.fn input:focus { outline: none; }
-.fn:focus-within { border-color: var(--lp); }
-.fn button { background: transparent; border: 0; border-left: 1px solid var(--line); color: var(--lp); font: inherit; font-weight: 600; letter-spacing: 0.08em; padding: 0 16px; cursor: pointer; }
-.fn button:hover { background: var(--hl); }
-.tbtn { background: transparent; border: 1px solid var(--line); color: var(--ink); font: inherit; font-size: 12.5px; letter-spacing: 0.08em; padding: 7px 14px; cursor: pointer; white-space: nowrap; }
+.fn { flex: 1 1 360px; display: flex; gap: 12px; min-width: 0; }
+.fn label { color: var(--lp); font-size: 13px; font-weight: 600; letter-spacing: 0.08em; display: flex; align-items: center; white-space: nowrap; cursor: text; }
+.fn input { flex: 1; min-width: 0; background: var(--surface); border: 1px solid var(--line); color: var(--pl); font: inherit; font-size: 15px; font-weight: 600; padding: 8px 12px; letter-spacing: 0.06em; text-transform: uppercase; }
+.fn input::placeholder { color: var(--muted); opacity: 0.9; font-weight: 400; letter-spacing: 0.06em; }
+.fn input:focus { outline: none; border-color: var(--lp); }
+.fn button { background: transparent; border: 1px solid var(--line); color: var(--lp); font: inherit; font-size: 13px; font-weight: 600; letter-spacing: 0.08em; padding: 0 16px; cursor: pointer; }
+.fn button:hover { background: var(--hl); border-color: var(--lp); }
+.tbtn { background: transparent; border: 1px solid var(--line); color: var(--lp); font: inherit; font-size: 12.5px; letter-spacing: 0.08em; padding: 7px 14px; cursor: pointer; white-space: nowrap; }
 .tbtn:hover { border-color: var(--lp); color: var(--lp); }
 .tbtn[aria-pressed="true"] { border-color: var(--lp); color: var(--lp); background: var(--hl); }
 .tbtn.ctxbtn { display: none; }
@@ -363,9 +362,7 @@ body.term nav.toc a.read::after { content: ""; display: inline-block; width: 5px
 
 /* ---- tabbed mode: one section at a time ---- */
 body.term.tabbed main > section:not(.on) { display: none; }
-body.term.tabbed main > section { padding-top: 26px; min-height: 50vh; }
-body.term main > section { border-bottom: 1px solid var(--line); padding-bottom: 28px; }
-body.term.tabbed main > section { border-bottom: 0; }
+body.term.tabbed main > section { min-height: 50vh; padding-bottom: 24px; }
 .tnext { display: none; justify-content: space-between; gap: 12px; margin-top: 30px; padding-top: 14px; border-top: 1px solid var(--line); flex-wrap: wrap; }
 body.term.tabbed .tnext { display: flex; }
 .tnext a { color: var(--muted); text-decoration: none; font-size: 12.5px; letter-spacing: 0.05em; text-transform: uppercase; border: 1px solid var(--line); padding: 8px 12px; }
@@ -377,8 +374,8 @@ body.term.tabbed .tnext { display: flex; }
 .tdir a.di { display: grid; grid-template-columns: 30px 1fr auto; gap: 0 10px; padding: 11px 16px 11px 14px; text-decoration: none; color: var(--ink); border-bottom: 1px solid var(--line); border-left: 3px solid transparent; }
 .tdir a.di:hover { background: var(--surface); }
 .tdir a.di .dn { color: var(--muted); font-size: 12px; grid-row: 1 / 3; padding-top: 2px; }
-.tdir a.di .dc { font-weight: 600; letter-spacing: 0.06em; font-size: 13.5px; }
-.tdir a.di .dl { grid-column: 2; color: var(--muted); font-size: 12px; line-height: 1.4; }
+.tdir a.di .dc { font-weight: 600; letter-spacing: 0.06em; font-size: 14.5px; }
+.tdir a.di .dl { grid-column: 2; color: var(--muted); font-size: 11.5px; line-height: 1.45; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .tdir a.di .dp { grid-column: 3; grid-row: 1; font-size: 11px; color: var(--ok); }
 .tdir a.di[aria-current="page"] { background: var(--hl); border-left-color: var(--lp); }
 .tdir a.di[aria-current="page"] .dc { color: var(--lp); }
@@ -388,7 +385,7 @@ body.term.tabbed .tnext { display: flex; }
 .tctx .blk { padding: 14px 18px 16px; border-bottom: 1px solid var(--line); }
 .tctx h4 { margin: 0 0 8px; font-size: 12px; letter-spacing: 0.12em; color: var(--lp); font-weight: 500; text-transform: uppercase; }
 .tctx p { margin: 0; font-size: 13.5px; line-height: 1.6; max-width: none; }
-.tctx .code { color: var(--lp); font-weight: 600; letter-spacing: 0.06em; margin-bottom: 6px; }
+.tctx .code { color: var(--pl); font-weight: 700; font-size: 15.5px; letter-spacing: 0.06em; margin-bottom: 8px; }
 .kv { display: grid; grid-template-columns: max-content minmax(0, 1fr); margin: 12px 0 0; font-size: 12px; letter-spacing: 0.04em; }
 .kv dt, .kv dd { padding: 7px 0; border-top: 1px solid var(--line); margin: 0; text-transform: uppercase; }
 .kv dt { color: var(--muted); padding-right: 12px; }
@@ -401,34 +398,68 @@ body.term.tabbed .tnext { display: flex; }
 .stags { display: grid; grid-template-columns: max-content 1fr; gap: 8px 12px; font-size: 12.5px; color: var(--muted); align-items: center; }
 #ctx-close { display: none; background: transparent; border: 1px solid var(--line); color: var(--ink); font: inherit; padding: 2px 9px; cursor: pointer; }
 
-/* selection */
+/* selection (context panel) and the component inspector share one look */
 .csel { background: var(--surface); border-left: 3px solid var(--lp) !important; }
 .csel[hidden] { display: none; }
-.csel .ty { display: inline-block; font-size: 11px; letter-spacing: 0.08em; padding: 1px 7px; border: 1px solid currentColor; margin-bottom: 8px; text-transform: uppercase; }
-.csel .ty.t-cmd { color: var(--lp); } .csel .ty.t-data { color: var(--pl); } .csel .ty.t-ret { color: var(--pl); border-style: dotted; } .csel .ty.t-mgmt { color: var(--sb); border-style: dashed; } .csel .ty.t-node { color: var(--ink); } .csel .ty.t-rule { color: var(--lp); } .csel .ty.t-sig { color: var(--pl); }
-.csel .st { font-size: 15px; font-weight: 600; color: var(--ink); margin: 0 0 8px; line-height: 1.4; }
-.csel .sl { font-size: 11px; letter-spacing: 0.1em; color: var(--muted); margin: 12px 0 4px; text-transform: uppercase; }
-.csel ul { margin: 0; padding-left: 16px; font-size: 13px; line-height: 1.55; }
-.csel ul li { margin: 3px 0; }
-.csel .src { margin-top: 10px; font-size: 12px; }
-.csel .rel { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 6px; }
-.csel .rel button, .csel .go { background: transparent; border: 1px solid var(--line); color: var(--ink); font: inherit; font-size: 11.5px; padding: 4px 8px; cursor: pointer; text-decoration: none; text-align: left; }
-.csel .rel button:hover, .csel .go:hover { border-color: var(--lp); color: var(--lp); }
-.csel .go { display: inline-block; margin-top: 12px; color: var(--lp); border-color: var(--lp); letter-spacing: 0.06em; text-transform: uppercase; }
-.csel .acts { display: flex; flex-wrap: wrap; gap: 8px; }
+.ti-top { display: flex; justify-content: space-between; align-items: center; gap: 8px; margin-bottom: 8px; }
+.ti-top .tbtn { padding: 1px 8px; color: var(--ink); }
+.ty { display: inline-block; font-size: 11px; letter-spacing: 0.08em; padding: 1px 7px; border: 1px solid currentColor; text-transform: uppercase; }
+.ty.t-cmd { color: var(--lp); } .ty.t-data { color: var(--pl); } .ty.t-ret { color: var(--pl); border-style: dotted; } .ty.t-mgmt { color: var(--sb); border-style: dashed; } .ty.t-node { color: var(--ink); } .ty.t-rule { color: var(--lp); } .ty.t-sig { color: var(--pl); }
+.ti-h { font-size: 12.5px; font-weight: 600; letter-spacing: 0.12em; color: var(--lp); text-transform: uppercase; margin-bottom: 10px; }
+.ti-path { color: var(--pl); font-size: 18px; font-weight: 700; line-height: 1.35; margin: 0 0 6px; overflow-wrap: anywhere; max-width: none; }
+.ti-path i { font-style: normal; color: var(--muted); font-weight: 400; }
+.ti-sub { color: var(--muted); font-size: 12.5px; margin: 0 0 10px; max-width: none; }
+.ti-code { border: 1px solid var(--line); background: var(--bg); padding: 9px 12px; margin: 4px 0 12px; font-size: 13px; line-height: 1.6; }
+.ti-code div { display: grid; grid-template-columns: 6ch 2ch minmax(0, 1fr); }
+.ti-code .k { color: var(--pl); font-weight: 600; }
+.ti-code .q { color: var(--muted); }
+.ti-code .v { color: var(--ink); overflow-wrap: anywhere; }
+.ti-what { font-size: 13.5px; line-height: 1.6; margin: 0 0 6px; max-width: none; }
+.ti-rows p { margin: 0; padding: 9px 0; border-top: 1px solid var(--line); font-size: 13px; line-height: 1.55; max-width: none; }
+.ti-rows p:last-child { border-bottom: 1px solid var(--line); }
+.ti-rows b { color: var(--lp); font-weight: 700; }
+.csel .sl, .tinsp .sl { font-size: 11px; letter-spacing: 0.1em; color: var(--muted); margin: 12px 0 4px; text-transform: uppercase; }
+.csel ul, .tinsp ul { margin: 0; padding-left: 16px; font-size: 13px; line-height: 1.55; }
+.csel .src, .tinsp .src { margin-top: 10px; font-size: 12px; }
+.rel { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 6px; }
+.rel button, .csel .go, .tinsp .go { background: transparent; border: 1px dashed var(--muted); color: var(--ink); font: inherit; font-size: 11.5px; padding: 4px 8px; cursor: pointer; text-decoration: none; text-align: left; }
+.rel button:hover, .csel .go:hover, .tinsp .go:hover { border-color: var(--lp); color: var(--lp); }
+.csel .go, .tinsp .go { display: inline-block; margin-top: 12px; color: var(--lp); border: 1px solid var(--lp); letter-spacing: 0.06em; text-transform: uppercase; }
+.acts { display: flex; flex-wrap: wrap; gap: 8px; }
+/* inspector beside the block map */
+body.term main { container: deskmain / inline-size; }
+.tpgrid { display: grid; grid-template-columns: minmax(0, 1fr); gap: 16px; align-items: start; }
+@container deskmain (min-width: 1080px) { .tpgrid { grid-template-columns: minmax(0, 1fr) 330px; } .tinsp { position: sticky; top: calc(var(--tbar-h) + var(--toc-h) + 16px); max-height: calc(100vh - var(--tbar-h) - var(--toc-h) - 32px); overflow-y: auto; } }
+.tinsp { border: 1px solid var(--line); background: var(--surface); padding: 16px 18px 18px; min-width: 0; scrollbar-width: thin; }
+.tinsp[hidden] { display: none; }
+.ti-list { display: grid; margin-top: 6px; border-top: 1px solid var(--line); }
+.ti-list button { display: grid; gap: 1px; text-align: left; background: transparent; border: 0; border-bottom: 1px solid var(--line); border-left: 3px solid transparent; color: var(--ink); font: inherit; padding: 8px 10px; cursor: pointer; }
+.ti-list button b { color: var(--ink); font-size: 13.5px; font-weight: 600; }
+.ti-list button span { color: var(--muted); font-size: 12px; }
+.ti-list button:hover, .ti-list button:focus-visible { border-left-color: var(--lp); background: var(--hl); outline: none; }
+.ti-list button:hover b { color: var(--lp); }
 
 /* ---- page content restyle ---- */
 body.term header.top { background: transparent; border-bottom: 0; }
-body.term .hero { padding-top: 22px; padding-bottom: 4px; gap: 10px; }
-/* in tab mode the full introduction shows on the first reading tab; elsewhere just the title */
-body.term.tabbed:not(.intro) .hero > :not(.eyebrow):not(h1) { display: none; }
-body.term.tabbed:not(.intro) .hero { padding-top: 16px; gap: 2px; }
-body.term.tabbed:not(.intro) h1 { font-size: clamp(17px, 1.6vw, 21px); }
+/* in tab mode the introduction shows only on the first reading tab: the label above
+   each panel and the context strip already name the guide */
+body.term.tabbed:not(.intro) > header.top { display: none; }
+body.term header.top > .wrap.hero { max-width: none; margin: 22px 24px 0; padding: 20px 22px; border: 1px solid var(--line); gap: 10px; }
+body.term main > section { padding: 22px 0 0; border-bottom: 0; }
+body.term main > section > .wrap { max-width: none; margin: 0 24px; padding: 0; border: 1px solid var(--line); }
+body.term:not(.tabbed) main > section:last-child { padding-bottom: 24px; }
+.shead { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 10px 28px; padding: 18px 22px 16px; border-bottom: 1px solid var(--line); }
+.sh-l { color: var(--lp); font-size: 12.5px; font-weight: 600; letter-spacing: 0.12em; text-transform: uppercase; margin-bottom: 8px; }
+body.term .shead h2 { margin: 0; font-size: clamp(22px, 2.25vw, 32px); font-weight: 700; line-height: 1.25; letter-spacing: 0; }
+body.term .shead .sub { margin: 10px 0 0; color: color-mix(in srgb, var(--ink) 80%, var(--bg)); font-size: 14.5px; max-width: 92ch; }
+.sh-r { align-self: start; border: 1px solid var(--line); padding: 8px 12px; font-size: 12px; letter-spacing: 0.06em; text-transform: uppercase; color: var(--muted); display: grid; gap: 2px; max-width: 220px; }
+.sh-r b { color: var(--ink); font-weight: 500; text-transform: none; letter-spacing: 0.02em; }
+.sbody { padding: 20px 22px 22px; }
+.sbody > :first-child { margin-top: 0; }
 body.term .eyebrow { color: var(--lp); letter-spacing: 0.12em; font-size: 11.5px; }
 body.term h1 { color: var(--lp); font-size: clamp(24px, 2.6vw, 34px); font-weight: 600; letter-spacing: 0.01em; }
 body.term h2 { color: var(--lp); font-size: clamp(20px, 2vw, 26px); font-weight: 600; }
-body.term h2 .sn { color: var(--muted); font-weight: 400; margin-right: 10px; font-size: 0.62em; letter-spacing: 0.14em; vertical-align: 3px; }
-body.term h3 { color: var(--ink); font-size: 16px; }
+body.term h3 { color: var(--pl); font-size: 16px; font-weight: 700; }
 body.term .lede { font-size: 14.5px; color: var(--muted); max-width: 78ch; }
 body.term .sub, body.term p { max-width: 80ch; }
 body.term a { color: var(--pl); }
@@ -436,9 +467,11 @@ body.term code { border-radius: 2px; font-size: 0.92em; }
 body.term .card, body.term figure, body.term .tbl-wrap, body.term .viewer, body.term .wcard, body.term .callout, body.term pre,
 body.term #quiz details, body.term .stage div, body.term .mini .card { border-radius: 0; }
 body.term .card { background: var(--surface); }
+body.term .callout { border-left: 3px solid var(--lp); background: var(--surface); }
+body.term .callout b, body.term .callout strong { color: var(--ink); }
 body.term .tagline { color: var(--lp); text-transform: uppercase; letter-spacing: 0.08em; font-size: 11.5px; }
 body.term th { letter-spacing: 0.08em; }
-body.term .chip { font-family: var(--font-body); border-radius: 0; font-size: 12px; text-transform: uppercase; letter-spacing: 0.05em; padding: 5px 10px; }
+body.term .chip { font-family: var(--font-body); border-radius: 0; border-style: dashed; font-size: 12px; text-transform: uppercase; letter-spacing: 0.05em; padding: 5px 10px; }
 body.term .chip[aria-pressed="true"] { background: var(--lp); border-color: var(--lp); color: var(--bg); }
 body.term .btn { font-family: var(--font-body); border-radius: 0; font-size: 12.5px; letter-spacing: 0.05em; text-transform: uppercase; }
 body.term .btn.primary { background: var(--lp); border-color: var(--lp); color: var(--bg); }
@@ -446,7 +479,7 @@ body.term .tab { font-family: var(--font-body); border-radius: 0; font-size: 12.
 body.term .tab[aria-selected="true"] { color: var(--lp); box-shadow: inset 0 2px 0 var(--lp); }
 body.term .dot { border-radius: 0; }
 body.term .dot[aria-current="step"] { background: var(--lp); border-color: var(--lp); color: var(--bg); }
-body.term .kind { border-radius: 0; }
+body.term .kind, body.term .lvl { border-radius: 0; }
 body.term .wcard .rule { border-radius: 0; }
 body.term .wcard .ex { border-radius: 0; }
 body.term .wcard { cursor: pointer; }
@@ -461,9 +494,9 @@ body.term .legend { font-size: 12px; }
 /* ---- interactive block diagram ---- */
 .topo { border: 1px solid var(--line); background: var(--surface); }
 .tp-head { padding: 14px 16px 10px; border-bottom: 1px solid var(--line); }
-.tp-title { color: var(--lp); font-size: 14px; letter-spacing: 0.02em; }
-.tp-title b { font-weight: 600; }
-.tp-sub { color: var(--pl); font-size: 12px; margin-top: 3px; }
+.tp-title { color: var(--pl); font-size: 16px; letter-spacing: 0.01em; }
+.tp-title b { font-weight: 700; }
+.tp-sub { color: var(--muted); font-size: 12.5px; margin-top: 4px; }
 .tp-bar { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; padding: 10px 16px; border-bottom: 1px solid var(--line); }
 .tp-bar button { background: transparent; border: 1px solid var(--line); color: var(--ink); font: inherit; font-size: 12.5px; padding: 5px 11px; cursor: pointer; min-width: 36px; letter-spacing: 0.05em; }
 .tp-bar button:hover { border-color: var(--lp); color: var(--lp); }
@@ -518,7 +551,8 @@ body.term .gcard .go { color: var(--lp); }
 /* ---- narrow screens: one column, directory as a strip, context as a sheet ---- */
 @media (max-width: 1320px) {
   body.term { --ctx-w: 262px; --dir-w: 188px; }
-  body.term .wrap { padding: 0 22px; }
+  body.term main > section > .wrap { margin: 0 18px; }
+  body.term header.top > .wrap.hero { margin: 18px 18px 0; }
 }
 @media (max-width: 980px) {
   body.term { grid-template-columns: minmax(0, 1fr); grid-template-rows: auto auto auto auto auto auto; }
@@ -542,11 +576,17 @@ body.term .gcard .go { color: var(--lp); }
   .tctx-in { position: static; max-height: 62vh; }
   #ctx-close { display: inline-block; }
   .tbtn.ctxbtn { display: inline-block; }
-  body.term .wrap { padding: 0 16px; }
+  body.term main > section { padding-top: 14px; }
+  body.term main > section > .wrap { margin: 0 10px; }
+  body.term header.top > .wrap.hero { margin: 14px 10px 0; padding: 16px 14px; }
+  .shead { grid-template-columns: minmax(0, 1fr); padding: 14px 14px 12px; }
+  .sh-r { justify-self: start; display: flex; gap: 8px; max-width: none; }
+  .sbody { padding: 14px 12px 16px; }
   .tb1 { padding: 10px 14px 8px; gap: 8px; }
   .tb2 { padding: 0 14px 8px; gap: 2px 14px; font-size: 11px; }
   .brand span { display: none; }
-  .fn { order: 5; flex-basis: 100%; }
+  .fn { order: 5; flex-basis: 100%; gap: 8px; }
+  .fn label { font-size: 12px; }
 }
 @media (prefers-reduced-motion: reduce) { body.term > .tctx { transition: none; } }
 @media print {
@@ -592,8 +632,9 @@ body.term .gcard .go { color: var(--lp); }
 <main>
 <section id="blockmap"><div class="wrap">
   <h2>0 · Block map</h2>
-  <p class="sub">Every box and arrow is clickable. The context panel explains what it is, why it exists and where the spec defines it.</p>
-  <div id="tmap" class="topo"><p style="padding:16px">The block map needs JavaScript. The other tabs work without it.</p></div>
+  <p class="sub">Every box and arrow is clickable. The inspector shows what it is, why it exists and where the spec defines it.</p>
+  <div class="tpgrid"><div id="tmap" class="topo"><p style="padding:16px">The block map needs JavaScript. The other tabs work without it.</p></div>
+  <aside class="tinsp" id="tinsp" aria-label="Component inspector" hidden></aside></div>
 </div></section>
 
 
@@ -837,7 +878,7 @@ body.term .gcard .go { color: var(--lp); }
 </div></section>
 </main>
 <footer><div class="wrap">Built from the UCIe Specification Revision 3.0, Version 1.0 (August 5, 2025), Chapter 2 Protocol Layer, with Chapters 3, 10 and 11 for context.</div></footer>
-<nav class="tdir" id="tdir" aria-label="Function directory"><div class="tdir-in"><div class="ph">Function directory</div><a class="di" data-slug="hub" href="../index.html"><span class="dn">00</span><span class="dc">HUB</span><span class="dp"></span><span class="dl">All guides · stack map</span></a><a class="di" data-slug="protocol-mappings" href="protocol-mappings.html" aria-current="page"><span class="dn">01</span><span class="dc">PROTO</span><span class="dp"></span><span class="dl">Protocol Mappings</span></a><a class="di" data-slug="fdi" href="fdi.html"><span class="dn">02</span><span class="dc">FDI</span><span class="dp"></span><span class="dl">Flit-aware D2D Interface</span></a><a class="di" data-slug="d2d-adapter" href="d2d-adapter.html"><span class="dn">03</span><span class="dc">D2D</span><span class="dp"></span><span class="dl">Die-to-Die Adapter</span></a><a class="di" data-slug="rdi" href="rdi.html"><span class="dn">04</span><span class="dc">RDI</span><span class="dp"></span><span class="dl">Raw D2D Interface</span></a><a class="di" data-slug="logical-phy" href="logical-phy.html"><span class="dn">05</span><span class="dc">LPHY</span><span class="dp"></span><span class="dl">Logical PHY</span></a><a class="di" data-slug="link-training" href="link-training.html"><span class="dn">06</span><span class="dc">LTSM</span><span class="dp"></span><span class="dl">Link Training</span></a><a class="di" data-slug="electrical-ucie-3d" href="electrical-ucie-3d.html"><span class="dn">07</span><span class="dc">ELEC</span><span class="dp"></span><span class="dl">Electrical &amp; UCIe-3D</span></a><a class="di" data-slug="sideband" href="sideband.html"><span class="dn">08</span><span class="dc">SB</span><span class="dp"></span><span class="dl">Sideband</span></a><a class="di" data-slug="manageability-uda" href="manageability-uda.html"><span class="dn">09</span><span class="dc">MGMT</span><span class="dp"></span><span class="dl">Manageability &amp; UDA</span></a><a class="di" data-slug="registers-discovery" href="registers-discovery.html"><span class="dn">10</span><span class="dc">REGS</span><span class="dp"></span><span class="dl">Registers &amp; Discovery</span></a><a class="di" data-slug="retimers-compliance" href="retimers-compliance.html"><span class="dn">11</span><span class="dc">RTMR</span><span class="dp"></span><span class="dl">Retimers &amp; Compliance</span></a></div></nav>
+<nav class="tdir" id="tdir" aria-label="Function directory"><div class="tdir-in"><div class="ph">Function directory</div><a class="di" data-slug="hub" href="../index.html" title="HUB · All guides · stack map"><span class="dn">00</span><span class="dc">HUB</span><span class="dp"></span><span class="dl">All guides · stack map</span></a><a class="di" data-slug="protocol-mappings" href="protocol-mappings.html" title="PROTO · Protocol Mappings" aria-current="page"><span class="dn">01</span><span class="dc">PROTO</span><span class="dp"></span><span class="dl">Protocol Mappings</span></a><a class="di" data-slug="fdi" href="fdi.html" title="FDI · Flit-aware D2D Interface"><span class="dn">02</span><span class="dc">FDI</span><span class="dp"></span><span class="dl">Flit-aware D2D Interface</span></a><a class="di" data-slug="d2d-adapter" href="d2d-adapter.html" title="D2D · Die-to-Die Adapter"><span class="dn">03</span><span class="dc">D2D</span><span class="dp"></span><span class="dl">Die-to-Die Adapter</span></a><a class="di" data-slug="rdi" href="rdi.html" title="RDI · Raw D2D Interface"><span class="dn">04</span><span class="dc">RDI</span><span class="dp"></span><span class="dl">Raw D2D Interface</span></a><a class="di" data-slug="logical-phy" href="logical-phy.html" title="LPHY · Logical PHY"><span class="dn">05</span><span class="dc">LPHY</span><span class="dp"></span><span class="dl">Logical PHY</span></a><a class="di" data-slug="link-training" href="link-training.html" title="LTSM · Link Training"><span class="dn">06</span><span class="dc">LTSM</span><span class="dp"></span><span class="dl">Link Training</span></a><a class="di" data-slug="electrical-ucie-3d" href="electrical-ucie-3d.html" title="ELEC · Electrical &amp; UCIe-3D"><span class="dn">07</span><span class="dc">ELEC</span><span class="dp"></span><span class="dl">Electrical &amp; UCIe-3D</span></a><a class="di" data-slug="sideband" href="sideband.html" title="SB · Sideband"><span class="dn">08</span><span class="dc">SB</span><span class="dp"></span><span class="dl">Sideband</span></a><a class="di" data-slug="manageability-uda" href="manageability-uda.html" title="MGMT · Manageability &amp; UDA"><span class="dn">09</span><span class="dc">MGMT</span><span class="dp"></span><span class="dl">Manageability &amp; UDA</span></a><a class="di" data-slug="registers-discovery" href="registers-discovery.html" title="REGS · Registers &amp; Discovery"><span class="dn">10</span><span class="dc">REGS</span><span class="dp"></span><span class="dl">Registers &amp; Discovery</span></a><a class="di" data-slug="retimers-compliance" href="retimers-compliance.html" title="RTMR · Retimers &amp; Compliance"><span class="dn">11</span><span class="dc">RTMR</span><span class="dp"></span><span class="dl">Retimers &amp; Compliance</span></a></div></nav>
 <aside class="tctx" aria-label="Context and interpretation"><div class="tctx-in">
   <div class="ph">Context / interpretation <button type="button" id="ctx-close" aria-label="Close the context panel">×</button></div>
   <div class="blk csel" id="csel" hidden></div>
@@ -1231,6 +1272,7 @@ window.TOPO = {
 (function () {
   "use strict";
   var NS = "http://www.w3.org/2000/svg";
+  var KIND_NAME = { block: "block", focus: "focus block", iface: "interface / packet", remote: "far side", group: "group" };
   var TYPE_NAME = { cmd: "Command / control", data: "Data / access", ret: "Return path / status", mgmt: "Management / sideband" };
   var SAMPLE = {
     cmd: 'stroke="var(--lp)" stroke-width="2.4"',
@@ -1388,7 +1430,23 @@ window.TOPO = {
         });
       }
       var info = item.info || {};
+      function nm(x) { return String((x && x.label) || "").replace(/\n/g, " "); }
+      function within(n) {
+        return (D.nodes || []).filter(function (g) {
+          return g.k === "group" && g !== n && n.x >= g.x && n.y >= g.y && n.x + n.w <= g.x + g.w && n.y + n.h <= g.y + g.h;
+        }).sort(function (a, b) { return b.w * b.h - a.w * a.h; }).map(nm);
+      }
+      function where(n) { var g = within(n); return (g.length ? g[g.length - 1] + " / " : "") + nm(n); }
+      var path, code;
+      if (kind === "n") {
+        path = within(item).concat([nm(item)]);
+        code = [["kind", KIND_NAME[item.k || "block"]], ["links", ADJ[id].length + (ADJ[id].length === 1 ? " arrow" : " arrows")]];
+      } else {
+        path = [info.t || nm(item)];
+        code = [["type", TYPE_NAME[item.type].toLowerCase()]].concat(item.both ? [["ends", where(N[item.from]) + " ↔ " + where(N[item.to])]] : [["from", where(N[item.from])], ["to", where(N[item.to])]]);
+      }
       if (api.select) api.select({
+        path: path, code: code,
         type: kind === "n" ? "node" : item.type,
         typeName: kind === "n" ? (item.k === "group" ? "Group" : "Block") : TYPE_NAME[item.type],
         title: info.t || String(item.label || "").replace(/\n/g, " "),
@@ -1525,7 +1583,7 @@ window.TOPO = {
     s._num = m ? m[1] : String(i);
     s._title = m ? m[2] : txt;
     s._short = (short[s.id] || s._title).toUpperCase();
-    if (h && m) h.innerHTML = '<span class="sn">' + pad(s._num) + " /</span>" + h.innerHTML.replace(/^\s*\d+\s*·\s*/, "");
+    if (h && m) h.innerHTML = h.innerHTML.replace(/^\s*\d+\s*·\s*/, "");
     byId[s.id] = s;
   });
   if (toc && secs.length) {
@@ -1535,8 +1593,57 @@ window.TOPO = {
     }).join("");
     toc.setAttribute("aria-label", "Section tabs");
   }
+  /* most-cited spec section in a tab, for the TOP SPEC box: the deepest section
+     prefix shared by at least 60% of the tab's § citations, else the two most cited */
+  function specOf(text) {
+    var refs = (String(text).match(/§\s?\d+(?:\.\d+)*/g) || []).map(function (r) { return r.replace(/§\s?/, "").split("."); });
+    if (!refs.length) return null;
+    function count(d) {
+      var c = {};
+      refs.forEach(function (p) { if (p.length >= d) { var k = p.slice(0, d).join("."); c[k] = (c[k] || 0) + 1; } });
+      return c;
+    }
+    var best = null, c, d;
+    for (d = 4; d >= 2 && !best; d--) {
+      c = count(d);
+      Object.keys(c).forEach(function (k) { if (c[k] >= 0.6 * refs.length && (!best || c[k] > c[best])) best = k; });
+    }
+    if (best) return { text: "§" + best, n: refs.length };
+    for (d = 2; d >= 1; d--) {
+      c = count(d);
+      var keys = Object.keys(c).sort(function (a, b) { return c[b] - c[a]; });
+      if (keys.length) return { text: keys.slice(0, 2).map(function (k) { return "§" + k; }).join(", "), n: refs.length };
+    }
+    return null;
+  }
+  var topoRefs = window.TOPO ? [].concat(window.TOPO.nodes || [], window.TOPO.edges || []).map(function (x) { return (x.info && x.info.ref) || ""; }).join(" ") : "";
   secs.forEach(function (s, i) {
     var wrap = s.querySelector(".wrap") || s, prev = secs[i - 1], next = secs[i + 1];
+    var h = wrap.querySelector("h2"), sub = h && h.nextElementSibling && h.nextElementSibling.classList.contains("sub") ? h.nextElementSibling : null;
+    if (s.id === "blockmap" && window.TOPO && window.TOPO.title) {
+      /* the map's own title becomes the panel headline; the map keeps only its subject */
+      var tp = String(window.TOPO.title).split(" / "), hl = tp.length > 1 ? tp.slice(1).join(" / ") : tp[0];
+      if (h) h.textContent = hl.charAt(0).toUpperCase() + hl.slice(1);
+      if (sub && window.TOPO.sub) sub.textContent = window.TOPO.sub;
+      window.TOPO.aria = window.TOPO.aria || window.TOPO.title; window.TOPO.title = tp[0]; window.TOPO.sub = "";
+    }
+    var spec = specOf(s.id === "blockmap" ? topoRefs : s.textContent);
+    var head = document.createElement("div"), ht = document.createElement("div"), sb = document.createElement("div");
+    head.className = "shead"; ht.className = "sh-t"; sb.className = "sbody";
+    ht.innerHTML = '<div class="sh-l">' + pad(s._num) + " / " + (T.code ? esc(T.code) + " / " : "") + esc(s._short) + "</div>";
+    if (h) ht.appendChild(h);
+    if (sub) ht.appendChild(sub);
+    head.appendChild(ht);
+    if (spec) {
+      var tag = document.createElement("div");
+      tag.className = "sh-r";
+      tag.title = "Most-cited spec section in this tab (" + spec.n + " citation" + (spec.n > 1 ? "s" : "") + ")";
+      tag.innerHTML = "<span>Top spec</span><b>" + esc(spec.text) + "</b>";
+      head.appendChild(tag);
+    }
+    while (wrap.firstChild) sb.appendChild(wrap.firstChild);
+    wrap.appendChild(head); wrap.appendChild(sb);
+    wrap = sb;
     var nav = document.createElement("div");
     nav.className = "tnext";
     nav.innerHTML = (prev ? '<a href="#' + esc(prev.id) + '">← <b>' + pad(prev._num) + "</b> " + esc(prev._short) + "</a>" : "<span></span>") +
@@ -1652,37 +1759,83 @@ window.TOPO = {
   if (ctxBtn) ctxBtn.addEventListener("click", function () { openCtx(!body.classList.contains("ctx-open")); });
   if (ctxClose) ctxClose.addEventListener("click", function () { openCtx(false); });
   var KIND = { spec: "Spec", derived: "Derived", illus: "Illustrative", bg: "Background" };
-  var picked = null;
+  var picked = null, insp = $("tinsp");
   function unpick() { if (picked) { picked.classList.remove("picked"); picked = null; } }
-  function clearSel() { unpick(); if (csel) { csel.hidden = true; csel.innerHTML = ""; } }
-  function select(o) {
-    if (!csel) return;
-    var h = '<div class="acts" style="justify-content:space-between"><span class="ty t-' + esc(o.type) + '">' + esc(o.typeName || o.type) + '</span><button type="button" class="tbtn" data-x="close" aria-label="Clear selection" style="padding:1px 8px">×</button></div>';
-    h += '<p class="st">' + esc(o.title) + "</p>";
-    if (o.sub) h += '<p style="color:var(--muted);font-size:12.5px;margin:-4px 0 8px">' + esc(o.sub) + "</p>";
-    if (o.what) h += "<p>" + esc(o.what) + "</p>";
+  function clearSel() { unpick(); if (csel) { csel.hidden = true; csel.innerHTML = ""; } inspIndex(); }
+  /* "Lead: rest" facts get an amber lead term, as in the inspector rows */
+  function rowsOf(o) {
+    var r = [];
+    if (o.why) r.push(["Why", o.why]);
+    (o.facts || []).forEach(function (f) {
+      var m = String(f).match(/^([^:]{2,34}):\s+(.+)$/);
+      r.push(m ? [m[1], m[2]] : ["", String(f)]);
+    });
+    return r;
+  }
+  function selHTML(o) {
+    var path = [].concat(o.path && o.path.length ? o.path : [o.title]);
+    if (o.src === "map" && T.code) path.unshift(T.code);
+    var code = [].concat(o.code || []);
+    if (o.go && byId[o.go]) code.push(["tab", pad(byId[o.go]._num) + " · " + byId[o.go]._short]);
+    var h = '<div class="ti-top"><span class="ty t-' + esc(o.type) + '">' + esc(o.typeName || o.type) + '</span><button type="button" class="tbtn" data-x="close" aria-label="Clear selection">×</button></div>';
+    h += '<p class="ti-path">' + path.map(esc).join(" <i>/</i> ") + "</p>";
+    if (o.sub) h += '<p class="ti-sub">' + esc(o.sub) + "</p>";
+    if (code.length) h += '<div class="ti-code">' + code.map(function (kv) { return '<div><span class="k">' + esc(kv[0]) + '</span><span class="q">=</span><span class="v">' + esc(kv[1]) + "</span></div>"; }).join("") + "</div>";
+    if (o.what) h += '<p class="ti-what">' + esc(o.what) + "</p>";
     if (o.html) h += o.html;
-    if (o.why) h += '<p class="sl">Why</p><p>' + esc(o.why) + "</p>";
-    if (o.facts && o.facts.length) h += '<p class="sl">Key facts</p><ul>' + o.facts.map(function (f) { return "<li>" + esc(f) + "</li>"; }).join("") + "</ul>";
+    var rows = rowsOf(o);
+    if (rows.length) h += '<div class="ti-rows">' + rows.map(function (x) { return "<p>" + (x[0] ? "<b>" + esc(x[0]) + "</b> " : "") + esc(x[1]) + "</p>"; }).join("") + "</div>";
     if (o.ref) h += '<p class="src"><span class="kind ' + esc(o.tag || "spec") + '">' + esc(KIND[o.tag || "spec"]) + '</span><span class="ref">' + esc(o.ref) + "</span></p>";
     if (o.rel && o.rel.length) h += '<p class="sl">Connected</p><div class="rel">' + o.rel.map(function (r, i) { return '<button type="button" data-rel="' + i + '">' + esc(r.label) + "</button>"; }).join("") + "</div>";
     var acts = "";
     if (o.go && byId[o.go]) acts += '<a class="go" href="#' + esc(o.go) + '">Open tab ' + pad(byId[o.go]._num) + " · " + esc(byId[o.go]._short) + " →</a>";
     if (o.href) acts += '<a class="go" href="' + esc(o.href) + '">Open guide →</a>';
     if (acts) h += '<div class="acts">' + acts + "</div>";
-    csel.innerHTML = h;
+    return h;
+  }
+  /* the inspector sits beside the map on wide screens; below it otherwise */
+  function inspBeside() {
+    var m = $("tmap");
+    return !!(insp && m && !insp.hidden && insp.offsetParent && insp.getBoundingClientRect().left > m.getBoundingClientRect().left + 40);
+  }
+  function inspIndex() {
+    if (!insp || !window.TOPO) return;
+    var ns = (window.TOPO.nodes || []).filter(function (n) { return n.info; });
+    insp.innerHTML = '<div class="ti-h">Component inspector</div>' +
+      '<p class="ti-path">' + esc(T.code || "") + ' <i>/</i> <span style="color:var(--muted)">nothing selected</span></p>' +
+      '<p class="ti-sub">' + ns.length + " components · " + (window.TOPO.edges || []).length + " arrows. Click one in the map, or pick a component:</p>" +
+      '<div class="ti-list">' + ns.map(function (n) {
+        return '<button type="button" data-node="' + esc(n.id) + '"><b>' + esc(String(n.label || n.id).replace(/\n/g, " ")) + "</b><span>" + esc(String(n.sub || n.tag || "").replace(/\n/g, " · ")) + "</span></button>";
+      }).join("") + "</div>";
+    insp._rel = [];
+    insp.hidden = false;
+  }
+  function select(o) {
+    if (o.src === "map" && insp) {
+      insp.innerHTML = '<div class="ti-h">Component inspector</div>' + selHTML(o);
+      insp._rel = o.rel || [];
+      if (inspBeside()) { if (csel) { csel.hidden = true; csel.innerHTML = ""; } return; }
+    }
+    if (!csel) return;
+    csel.innerHTML = selHTML(o);
     csel.hidden = false;
     csel._rel = o.rel || [];
     if (tctxIn) tctxIn.scrollTop = 0;
     openCtx(true);
   }
-  if (csel) csel.addEventListener("click", function (ev) {
-    var b = ev.target.closest("button");
-    if (!b) return;
-    if (b.getAttribute("data-x") === "close") { clearSel(); if (topoApi) topoApi.clear(true); return; }
-    var i = b.getAttribute("data-rel");
-    if (i != null && csel._rel[+i]) csel._rel[+i].run();
-  });
+  function selClick(box) {
+    return function (ev) {
+      var b = ev.target.closest("button");
+      if (!b) return;
+      if (b.getAttribute("data-x") === "close") { clearSel(); if (topoApi) topoApi.clear(true); return; }
+      var nd = b.getAttribute("data-node");
+      if (nd && topoApi) { topoApi.pick(nd); return; }
+      var i = b.getAttribute("data-rel");
+      if (i != null && box._rel && box._rel[+i]) box._rel[+i].run();
+    };
+  }
+  if (csel) csel.addEventListener("click", selClick(csel));
+  if (insp) insp.addEventListener("click", selClick(insp));
   document.addEventListener("keydown", function (ev) {
     if (ev.key === "Escape" && csel && !csel.hidden && !(ev.target && /INPUT|TEXTAREA|SELECT/.test(ev.target.tagName))) { clearSel(); if (topoApi) topoApi.clear(true); openCtx(false); }
   });
@@ -1697,7 +1850,7 @@ window.TOPO = {
       var checks = card.querySelector(".checks ul");
       select({
         type: "rule", typeName: "Rule card", title: (card.querySelector("h3") || {}).textContent || "Rule",
-        sub: meta ? meta.textContent.replace(/\s+/g, " ").trim() : "",
+        sub: meta ? (Array.prototype.map.call(meta.children, function (c) { return c.textContent.replace(/\s+/g, " ").trim(); }).filter(Boolean).join(" · ") || meta.textContent.replace(/\s+/g, " ").trim()) : "",
         what: rule ? rule.textContent.trim() : "", why: why && why !== rule ? why.textContent.trim() : "",
         html: checks ? '<p class="sl">Check it in the spec</p><ul class="ck">' + checks.innerHTML + "</ul>" : ""
       });
@@ -1719,9 +1872,10 @@ window.TOPO = {
   var topoApi = null, topoHost = $("tmap");
   if (topoHost && window.TOPO && window.UTopo) {
     topoApi = window.UTopo.render(topoHost, window.TOPO, {
-      select: function (o) { unpick(); select(o); },
+      select: function (o) { unpick(); o.src = "map"; select(o); },
       clear: function () { clearSel(); }
     });
+    inspIndex();
     listeners.push(function () { if (topoApi && topoHost.offsetParent) topoApi.refit(); });
   }
 
